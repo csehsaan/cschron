@@ -73,6 +73,8 @@ import tomato.shared.generated.resources.monitoring
 import tomato.shared.generated.resources.monitoring_filled
 import tomato.shared.generated.resources.settings
 import org.nsh07.pomodoro.BuildKonfig
+import org.nsh07.pomodoro.data.Topic
+import org.nsh07.pomodoro.ui.theme.SeededTheme
 import org.nsh07.pomodoro.ui.settingsScreen.components.UpdateFullScreenDialog
 import org.nsh07.pomodoro.ui.statsScreen.components.EditStatBottomSheet
 import org.nsh07.pomodoro.utils.UpdateChecker
@@ -362,7 +364,13 @@ fun AppScreen(
                                 }
 
                                 entry<Screen.Settings.Main> {
-                                    SettingsScreenRoot(contentPadding = contentPadding)
+                                    if (currentTopic.id != Topic.DEFAULT_TOPIC_ID) {
+                                        SeededTheme(seedColor = currentTopic.color) {
+                                            SettingsScreenRoot(contentPadding = contentPadding)
+                                        }
+                                    } else {
+                                        SettingsScreenRoot(contentPadding = contentPadding)
+                                    }
                                 }
 
                                 entry<Screen.Stats.Main> {
