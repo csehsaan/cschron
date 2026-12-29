@@ -17,6 +17,7 @@
 
 package org.nsh07.pomodoro.ui.settingsScreen.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,7 +57,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -88,6 +91,7 @@ import tomato.shared.generated.resources.app_name_plus
 import tomato.shared.generated.resources.arrow_back
 import tomato.shared.generated.resources.back
 import tomato.shared.generated.resources.discord
+import tomato.shared.generated.resources.ehsaan_pfp
 import tomato.shared.generated.resources.email
 import tomato.shared.generated.resources.gavel
 import tomato.shared.generated.resources.github
@@ -244,17 +248,13 @@ fun AboutScreen(
                     Box(Modifier.background(listItemColors.containerColor, bottomListItemShape)) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    painterResource(Res.drawable.pfp),
-                                    tint = colorScheme.onSecondaryContainer,
-                                    contentDescription = null,
+                                Image(
+                                    painter = painterResource(Res.drawable.ehsaan_pfp),
+                                    contentDescription = "EHSAAN ULLAH",
+                                    contentScale = ContentScale.Crop,
                                     modifier = Modifier
                                         .size(64.dp)
-                                        .background(
-                                            colorScheme.secondaryContainer,
-                                            MaterialShapes.Square.toShape()
-                                        )
-                                        .padding(8.dp)
+                                        .clip(MaterialShapes.Cookie12Sided.toShape())
                                 )
                                 Spacer(Modifier.width(16.dp))
                                 Column {
