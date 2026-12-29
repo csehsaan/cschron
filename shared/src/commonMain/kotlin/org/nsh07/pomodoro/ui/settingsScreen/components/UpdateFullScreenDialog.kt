@@ -55,6 +55,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.painterResource
 import org.nsh07.pomodoro.ui.theme.LocalAppFonts
+import org.nsh07.pomodoro.utils.UpdateChecker
 import org.nsh07.pomodoro.utils.UpdateInfo
 import tomato.shared.generated.resources.Res
 import tomato.shared.generated.resources.arrow_down
@@ -252,8 +253,13 @@ fun UpdateFullScreenDialog(
                                     )
                                     isDownloading = false
                                     if (savedFile != null) {
-                                        downloadStatus = "Downloaded! Opening release page to install."
-                                        uriHandler.openUri(apkUrl)
+                                        val launched = UpdateChecker.onInstallApk?.invoke(savedFile) ?: false
+                                        if (launched) {
+                                            downloadStatus = "Opening installer..."
+                                        } else {
+                                            downloadStatus = "Downloaded! Opening release page to install."
+                                            uriHandler.openUri(apkUrl)
+                                        }
                                     } else {
                                         downloadStatus = "Opening browser download..."
                                         uriHandler.openUri(apkUrl)

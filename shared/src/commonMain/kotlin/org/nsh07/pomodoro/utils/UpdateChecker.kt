@@ -33,6 +33,9 @@ object UpdateChecker {
     /** Optional platform callback to post a system notification when an update is found. */
     var onUpdateFound: ((UpdateInfo) -> Unit)? = null
 
+    /** Optional platform callback to launch the Android package installer for a downloaded APK. */
+    var onInstallApk: ((java.io.File) -> Boolean)? = null
+
     /**
      * Fetches the latest GitHub release and compares its semantic version against [currentVersion].
      * Returns null if the network request fails or cannot be parsed.

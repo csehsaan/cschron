@@ -18,6 +18,7 @@
 package org.nsh07.pomodoro
 
 import android.content.Intent
+import androidx.core.content.FileProvider
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -56,6 +57,23 @@ class MainActivity : ComponentActivity() {
 
         UpdateChecker.onUpdateFound = { info ->
             UpdateNotificationHelper.showUpdateNotification(this, info)
+        }
+        UpdateChecker.onInstallApk = { apkFile ->
+            try {
+                val uri = FileProvider.getUriForFile(
+                    this,
+                    "${packageName}.fileprovider",
+                    apkFile
+                )
+                val installIntent = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(uri, "application/vnd.android.package-archive")
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION
+                }
+                startActivity(installIntent)
+                true
+            } catch (_: Exception) {
+                false
+            }
         }
 
         activityCallbacks.activityTurnScreenOn = {

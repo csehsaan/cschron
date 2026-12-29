@@ -138,8 +138,24 @@ fun UpdatesScreen(
     val releaseNotes = remember {
         listOf(
             ReleaseNote(
-                version = "v2.0.3",
+                version = "v2.0.4",
                 date = "Latest",
+                notes = listOf(
+                    "Real GitHub auto-updater on launch + manual Check for updates button",
+                    "Fullscreen Material 3 Expressive update dialog with live wavy download bar",
+                    "Direct in-app APK installer via FileProvider + REQUEST_INSTALL_PACKAGES",
+                    "Material update notification with wavy cookie badge & one-tap Download action",
+                    "Per-topic SQL filtering in Stats with 'Overall' default topic",
+                    "Auto-sync active Timer topic to Stats topic & adaptive SeededTheme colors",
+                    "Daily focus goal progress ring & streak pill strip below Focus/Break cards",
+                    "Cumulative quick-add chips (+15m, +25m, +1h) in manual edit bottom sheet",
+                    "Hidden bottom floating nav bar on all sub-pages",
+                    "Rebranded backup filename to cschron-backup-<timestamp>.db with remembered folder"
+                )
+            ),
+            ReleaseNote(
+                version = "v2.0.3",
+                date = "Previous",
                 notes = listOf(
                     "Added Updates and releases tab below About with primary hero card & Auto update toggle",
                     "Added expandable Material 3 Expressive Changelog card with release notes",

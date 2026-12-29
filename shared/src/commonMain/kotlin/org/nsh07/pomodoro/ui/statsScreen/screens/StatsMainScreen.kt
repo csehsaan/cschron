@@ -34,6 +34,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenuGroup
+import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,7 +45,9 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.shapes
 import androidx.compose.material3.MaterialTheme.typography
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -69,6 +74,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.nsh07.pomodoro.data.Stat
+import org.nsh07.pomodoro.data.Topic
 import org.nsh07.pomodoro.di.AppInfo
 import org.nsh07.pomodoro.ui.Screen
 import org.nsh07.pomodoro.ui.mergePaddingValues
@@ -85,6 +91,7 @@ import org.nsh07.pomodoro.ui.theme.TomatoShapeDefaults.middleListItemShape
 import org.nsh07.pomodoro.ui.theme.TomatoShapeDefaults.topListItemShape
 import org.nsh07.pomodoro.utils.millisecondsToHoursMinutes
 import tomato.shared.generated.resources.Res
+import tomato.shared.generated.resources.arrow_down
 import tomato.shared.generated.resources.break_
 import tomato.shared.generated.resources.edit
 import tomato.shared.generated.resources.edit_break_time
@@ -126,11 +133,16 @@ fun SharedTransitionScope.StatsMainScreen(
     onNavigate: (Screen.Stats) -> Unit,
     onEditTodayFocus: (Long) -> Unit = {},
     onEditTodayBreak: (Long) -> Unit = {},
+    topics: List<Topic> = emptyList(),
+    selectedTopic: Topic? = null,
+    onSelectTopic: (Topic?) -> Unit = {},
+    currentStreakDays: Int = 0,
     modifier: Modifier = Modifier,
     appInfo: AppInfo = koinInject(),
 ) {
     var showEditFocusSheet by remember { mutableStateOf(false) }
     var showEditBreakSheet by remember { mutableStateOf(false) }
+    var topicMenuExpanded by remember { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val topBarTitleFont = LocalAppFonts.current.topBarTitle
 
@@ -142,17 +154,64 @@ fun SharedTransitionScope.StatsMainScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        stringResource(Res.string.stats),
-                        style = LocalTextStyle.current.copy(
-                            fontFamily = topBarTitleFont,
-                            fontSize = 32.sp,
-                            lineHeight = 32.sp
-                        ),
-                        modifier = Modifier
-                            .padding(top = contentPadding.calculateTopPadding())
-                            .padding(vertical = 14.dp)
-                    )
+                    Box {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier
+                                .clip(shapes.large)
+                                .clickable { topicMenuExpanded = true }
+                                .padding(top = contentPadding.calculateTopPadding())
+                                .padding(horizontal = 8.dp, vertical = 14.dp)
+                        ) {
+                            Text(
+                                selectedTopic?.name ?: stringResource(Res.string.stats),
+                                style = LocalTextStyle.current.copy(
+                                    fontFamily = topBarTitleFont,
+                                    fontSize = 32.sp,
+                                    lineHeight = 32.sp
+                                )
+                            )
+                            Icon(
+                                painter = painterResource(Res.drawable.arrow_down),
+                                contentDescription = "Switch topic",
+                                tint = colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
+                        DropdownMenuPopup(
+                            expanded = topicMenuExpanded,
+                            onDismissRequest = { topicMenuExpanded = false }
+                        ) {
+                            DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
+                                val filteredTopics = topics.filter { it.id != Topic.DEFAULT_TOPIC_ID }
+                                val totalItems = filteredTopics.size + 1
+                                val itemColors = MenuDefaults.selectableItemColors()
+                                SelectableDropdownMenuItem(
+                                    selected = selectedTopic == null || selectedTopic.id == Topic.DEFAULT_TOPIC_ID,
+                                    onClick = {
+                                        topicMenuExpanded = false
+                                        onSelectTopic(null)
+                                    },
+                                    text = { Text("Overall") },
+                                    colors = itemColors,
+                                    shapes = MenuDefaults.itemShape(0, totalItems)
+                                )
+                                filteredTopics.forEachIndexed { index, topic ->
+                                    SelectableDropdownMenuItem(
+                                        selected = selectedTopic?.id == topic.id,
+                                        onClick = {
+                                            topicMenuExpanded = false
+                                            onSelectTopic(topic)
+                                        },
+                                        text = { Text(topic.name) },
+                                        colors = itemColors,
+                                        shapes = MenuDefaults.itemShape(index + 1, totalItems)
+                                    )
+                                }
+                            }
+                        }
+                    }
                 },
                 actions = if (appInfo.debug) {
                     {
@@ -288,6 +347,54 @@ fun SharedTransitionScope.StatsMainScreen(
                             )
                         }
                     }
+                }
+            }
+
+            item { Spacer(Modifier.height(8.dp)) }
+
+            item {
+                val todayFocus = todayStat?.totalFocusTime() ?: 0L
+                val hasGoal = goal > 0L
+                val goalProgress = if (hasGoal) (todayFocus.toFloat() / goal.toFloat()).coerceIn(0f, 1f) else 0f
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(shapes.largeIncreased)
+                        .background(listItemColors.containerColor)
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                ) {
+                    if (hasGoal) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            CircularProgressIndicator(
+                                progress = { goalProgress },
+                                color = colorScheme.primary,
+                                trackColor = colorScheme.primaryContainer,
+                                strokeWidth = 3.5.dp,
+                                modifier = Modifier.size(28.dp)
+                            )
+                            Text(
+                                text = "${millisecondsToHoursMinutes(todayFocus, hoursMinutesFormat)} / ${millisecondsToHoursMinutes(goal, hoursMinutesFormat)}",
+                                style = typography.labelLarge,
+                                color = colorScheme.onSurface
+                            )
+                        }
+                    } else {
+                        Text(
+                            text = "Daily streak",
+                            style = typography.labelLarge,
+                            color = colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Text(
+                        text = "$currentStreakDays day streak",
+                        style = typography.labelLarge,
+                        color = colorScheme.primary
+                    )
                 }
             }
 

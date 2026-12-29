@@ -44,15 +44,28 @@ class AndroidBackupRestoreManager(
             val dbName = BuildKonfig.DATABASE_NAME
             val dbFile = context.getDatabasePath(dbName)
 
-            val documentId = DocumentsContract.getTreeDocumentId(directory.path.toUri())
+            val treeUri = directory.path.toUri()
+            try {
+                context.contentResolver.takePersistableUriPermission(
+                    treeUri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                )
+            } catch (_: Exception) { }
+
+            context.getSharedPreferences(BACKUP_PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putString(KEY_BACKUP_FOLDER_URI, treeUri.toString())
+                .apply()
+
+            val documentId = DocumentsContract.getTreeDocumentId(treeUri)
             val parentDocumentUri =
-                DocumentsContract.buildDocumentUriUsingTree(directory.path.toUri(), documentId)
+                DocumentsContract.buildDocumentUriUsingTree(treeUri, documentId)
 
             val fileUri = DocumentsContract.createDocument(
                 context.contentResolver,
                 parentDocumentUri,
                 "application/octet-stream", // MIME type
-                "tomato-backup-${Clock.System.now()}.db"
+                "cschron-backup-${Clock.System.now()}.db"
             )
 
             fileUri?.let {
@@ -96,5 +109,10 @@ class AndroidBackupRestoreManager(
 
         context.startActivity(mainIntent)
         Runtime.getRuntime().exit(0)
+    }
+
+    companion object {
+        private const val BACKUP_PREFS_NAME = "cschron_backup_prefs"
+        private const val KEY_BACKUP_FOLDER_URI = "backup_folder_uri"
     }
 }

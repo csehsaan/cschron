@@ -32,9 +32,13 @@ import com.patrykandpatrick.vico.compose.cartesian.data.columnModel
 import com.patrykandpatrick.vico.compose.cartesian.data.lineModel
 import com.patrykandpatrick.vico.compose.common.data.ExtraStore
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
@@ -42,6 +46,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.nsh07.pomodoro.data.Stat
 import org.nsh07.pomodoro.data.StatRepository
+import org.nsh07.pomodoro.data.StateRepository
+import org.nsh07.pomodoro.data.Topic
 import org.nsh07.pomodoro.data.TopicRepository
 import org.nsh07.pomodoro.di.AppInfo
 import org.nsh07.pomodoro.ui.Screen
@@ -57,12 +63,36 @@ import java.util.Locale
 /** A chart's scroll offset, as a fraction of its maximum, and its zoom factor. */
 data class ChartViewport(val scrollFraction: Float = 1f, val zoom: Float = 0f)
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class StatsViewModel(
     private val statRepository: StatRepository,
     private val topicRepository: TopicRepository,
+    private val stateRepository: StateRepository,
     private val appInfo: AppInfo,
 ) : ViewModel() {
     val backStack = mutableStateListOf<Screen.Stats>(Screen.Stats.Main)
+
+    val allTopics: StateFlow<List<Topic>> = topicRepository
+        .getAllTopics()
+        .map { it.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { t -> t.name }) }
+        .flowOn(Dispatchers.IO)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    private val _selectedTopic = MutableStateFlow<Topic?>(null)
+    val selectedTopic: StateFlow<Topic?> = _selectedTopic.asStateFlow()
+
+    fun selectTopic(topic: Topic?) {
+        _selectedTopic.value = topic
+    }
+
+    init {
+        // Sync active timer topic to Stats automatically when the user switches topics on the home screen
+        viewModelScope.launch {
+            stateRepository.currentTopic.collect { activeTopic ->
+                _selectedTopic.value = if (activeTopic.id == Topic.DEFAULT_TOPIC_ID) null else activeTopic
+            }
+        }
+    }
 
     /**
      * For the main screen only, the detail screens build their own. Two `CartesianChartHost`s
@@ -119,27 +149,63 @@ class StatsViewModel(
 
     private val yearDayFormatter = DateTimeFormatter.ofPattern("d MMM")
 
-    val todayStat = statRepository
-        .getTodayStat()
+    val todayStat = _selectedTopic
+        .flatMapLatest { topic ->
+            if (topic == null || topic.id == Topic.DEFAULT_TOPIC_ID) {
+                statRepository.getTodayStat()
+            } else {
+                statRepository.getStatByTopic(LocalDate.now(), topic.id)
+            }
+        }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = null
         )
 
-    val allTimeTotalFocus = statRepository
-        .getAllTimeTotalFocusTime()
+    val allTimeTotalFocus = _selectedTopic
+        .flatMapLatest { topic ->
+            if (topic == null || topic.id == Topic.DEFAULT_TOPIC_ID) {
+                statRepository.getAllTimeTotalFocusTime()
+            } else {
+                statRepository.getAllTimeTotalFocusTimeByTopic(topic.id)
+            }
+        }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = null
         )
 
-    private val lastWeekStatsFlow = statRepository.getLastNDaysStats(7).filter { it.isNotEmpty() }
+    private val lastWeekStatsFlow = _selectedTopic
+        .flatMapLatest { topic ->
+            if (topic == null || topic.id == Topic.DEFAULT_TOPIC_ID) {
+                statRepository.getLastNDaysStats(7)
+            } else {
+                statRepository.getLastNDaysStatsByTopic(7, topic.id)
+            }
+        }
+        .filter { it.isNotEmpty() }
         .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5000), replay = 1)
-    private val lastMonthStatsFlow = statRepository.getLastNDaysStats(31).filter { it.isNotEmpty() }
+    private val lastMonthStatsFlow = _selectedTopic
+        .flatMapLatest { topic ->
+            if (topic == null || topic.id == Topic.DEFAULT_TOPIC_ID) {
+                statRepository.getLastNDaysStats(31)
+            } else {
+                statRepository.getLastNDaysStatsByTopic(31, topic.id)
+            }
+        }
+        .filter { it.isNotEmpty() }
         .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5000), replay = 1)
-    private val lastYearStatsFlow = statRepository.getLastNDaysStats(365).filter { it.isNotEmpty() }
+    private val lastYearStatsFlow = _selectedTopic
+        .flatMapLatest { topic ->
+            if (topic == null || topic.id == Topic.DEFAULT_TOPIC_ID) {
+                statRepository.getLastNDaysStats(365)
+            } else {
+                statRepository.getLastNDaysStatsByTopic(365, topic.id)
+            }
+        }
+        .filter { it.isNotEmpty() }
         .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5000), replay = 1)
 
     init {
@@ -196,6 +262,30 @@ class StatsViewModel(
             initialValue = Long.MAX_VALUE
         )
 
+    val currentStreakDays: StateFlow<Int> = lastYearStatsFlow
+        .map { list ->
+            val activeDates = list
+                .filter { it.totalFocusTime() > 0L }
+                .map { it.date }
+                .toSet()
+            var streak = 0
+            var cursor = LocalDate.now()
+            if (cursor !in activeDates) {
+                cursor = cursor.minusDays(1)
+            }
+            while (cursor in activeDates) {
+                streak++
+                cursor = cursor.minusDays(1)
+            }
+            streak
+        }
+        .flowOn(Dispatchers.Default)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = 0
+        )
+
     val lastWeekFocusHistoryValues: StateFlow<List<Pair<String, List<Long>>>> =
         lastWeekStatsFlow
             .map { value ->
@@ -217,7 +307,14 @@ class StatsViewModel(
             )
 
     val lastWeekFocusBreakdownValues: StateFlow<Pair<List<Long>, Long>> =
-        statRepository.getLastNDaysAverageFocusTimes(7)
+        _selectedTopic
+            .flatMapLatest { topic ->
+                if (topic == null || topic.id == Topic.DEFAULT_TOPIC_ID) {
+                    statRepository.getLastNDaysAverageFocusTimes(7)
+                } else {
+                    statRepository.getLastNDaysAvgStatsByTopic(7, topic.id)
+                }
+            }
             .map {
                 Pair(
                     listOf(
@@ -255,7 +352,14 @@ class StatsViewModel(
             )
 
     val lastMonthFocusBreakdownValues: StateFlow<Pair<List<Long>, Long>> =
-        statRepository.getLastNDaysAverageFocusTimes(30)
+        _selectedTopic
+            .flatMapLatest { topic ->
+                if (topic == null || topic.id == Topic.DEFAULT_TOPIC_ID) {
+                    statRepository.getLastNDaysAverageFocusTimes(30)
+                } else {
+                    statRepository.getLastNDaysAvgStatsByTopic(30, topic.id)
+                }
+            }
             .map {
                 Pair(
                     listOf(
@@ -298,7 +402,14 @@ class StatsViewModel(
             )
 
     val lastYearFocusBreakdownValues: StateFlow<Pair<List<Long>, Long>> =
-        statRepository.getLastNDaysAverageFocusTimes(365)
+        _selectedTopic
+            .flatMapLatest { topic ->
+                if (topic == null || topic.id == Topic.DEFAULT_TOPIC_ID) {
+                    statRepository.getLastNDaysAverageFocusTimes(365)
+                } else {
+                    statRepository.getLastNDaysAvgStatsByTopic(365, topic.id)
+                }
+            }
             .map {
                 Pair(
                     listOf(

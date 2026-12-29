@@ -62,6 +62,7 @@ import org.nsh07.pomodoro.ui.statsScreen.screens.LastYearScreen
 import org.nsh07.pomodoro.ui.statsScreen.screens.StatsMainScreen
 import org.nsh07.pomodoro.ui.statsScreen.viewModel.ChartViewport
 import org.nsh07.pomodoro.ui.statsScreen.viewModel.StatsViewModel
+import org.nsh07.pomodoro.ui.theme.SeededTheme
 import org.nsh07.pomodoro.utils.OS
 import org.nsh07.pomodoro.utils.currentOS
 import org.nsh07.pomodoro.utils.onBack
@@ -81,6 +82,9 @@ fun StatsScreenRoot(
     viewModel: StatsViewModel = koinViewModel()
 ) {
     val backStack = viewModel.backStack
+    val allTopics by viewModel.allTopics.collectAsStateWithLifecycle()
+    val selectedTopic by viewModel.selectedTopic.collectAsStateWithLifecycle()
+    val currentStreakDays by viewModel.currentStreakDays.collectAsStateWithLifecycle()
 
     val colorScheme = colorScheme
 
@@ -95,7 +99,8 @@ fun StatsScreenRoot(
         chartsVisible = true
     }
 
-    SharedTransitionLayout {
+    val content: @Composable () -> Unit = {
+        SharedTransitionLayout {
         ProvideVicoTheme(rememberM3VicoTheme()) {
             NavDisplay(
                 backStack = backStack,
@@ -161,6 +166,10 @@ fun StatsScreenRoot(
                             },
                             onEditTodayFocus = viewModel::updateTodayFocusTime,
                             onEditTodayBreak = viewModel::updateTodayBreakTime,
+                            topics = allTopics,
+                            selectedTopic = selectedTopic,
+                            onSelectTopic = viewModel::selectTopic,
+                            currentStreakDays = currentStreakDays,
                             modifier = modifier
                         )
                     }
@@ -248,6 +257,15 @@ fun StatsScreenRoot(
                 }
             )
         }
+    }
+    }
+
+    if (selectedTopic != null) {
+        SeededTheme(seedColor = selectedTopic!!.color) {
+            content()
+        }
+    } else {
+        content()
     }
 }
 

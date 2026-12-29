@@ -135,7 +135,44 @@ fun EditStatBottomSheet(
                 )
             }
 
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(18.dp))
+
+            // Cumulative quick-add preset chips (+15m, +25m, +1h)
+            val addMinutes: (Long) -> Unit = { deltaMinutes ->
+                val currentHours = hoursText.toLongOrNull() ?: 0L
+                val currentMinutes = minutesText.toLongOrNull() ?: 0L
+                val newTotal = (currentHours * 60L + currentMinutes + deltaMinutes).coerceAtLeast(0L)
+                hoursText = (newTotal / 60L).toString()
+                minutesText = (newTotal % 60L).toString()
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                FilledTonalButton(
+                    onClick = { addMinutes(15L) },
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("+15m")
+                }
+                FilledTonalButton(
+                    onClick = { addMinutes(25L) },
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("+25m")
+                }
+                FilledTonalButton(
+                    onClick = { addMinutes(60L) },
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("+1h")
+                }
+            }
+
+            Spacer(Modifier.height(24.dp))
 
             Row(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),

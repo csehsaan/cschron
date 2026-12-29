@@ -40,7 +40,7 @@ class DesktopBackupRestoreManager(
             val dbName = BuildKonfig.DATABASE_NAME
             val dbFile = File(FileKit.databasesDir.path, dbName)
 
-            val outputFile = File(directory.path, "tomato-backup-${Clock.System.now()}.db")
+            val outputFile = File(directory.path, "cschron-backup-${Clock.System.now()}.db")
             dbFile.copyTo(outputFile, overwrite = true)
         }
     }

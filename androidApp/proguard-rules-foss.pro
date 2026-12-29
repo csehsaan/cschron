@@ -44,6 +44,8 @@
 # Keep app UI & navigation screens (for Compose Navigation3 / serialization)
 -keep class org.nsh07.pomodoro.ui.Screen { *; }
 -keep class org.nsh07.pomodoro.ui.Screen$** { *; }
+-keep class org.nsh07.pomodoro.utils.UpdateInfo { *; }
+-keep class org.nsh07.pomodoro.utils.UpdateChecker { *; }
 -keepclassmembers class * {
     @kotlinx.serialization.Serializable *;
 }

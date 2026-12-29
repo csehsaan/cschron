@@ -213,4 +213,39 @@ interface StatDao {
 
     @Query("DELETE FROM stat")
     suspend fun clearAll()
+
+    // --- Per-topic queries ---
+
+    @Query("SELECT * FROM stat WHERE date = :date AND topicId = :topicId LIMIT 1")
+    fun getStatByTopic(date: LocalDate, topicId: Long): Flow<Stat?>
+
+    @Query(
+        """
+        SELECT * FROM stat
+        WHERE topicId = :topicId
+        ORDER BY date DESC
+        LIMIT :n
+        """
+    )
+    fun getLastNDaysStatsByTopic(n: Int, topicId: Long): Flow<List<Stat>>
+
+    @Query(
+        "SELECT " +
+                "    CAST(AVG(focusTimeQ1) AS INTEGER) AS focusTimeQ1," +
+                "    CAST(AVG(focusTimeQ2) AS INTEGER) AS focusTimeQ2," +
+                "    CAST(AVG(focusTimeQ3) AS INTEGER) AS focusTimeQ3," +
+                "    CAST(AVG(focusTimeQ4) AS INTEGER) AS focusTimeQ4," +
+                "    CAST(AVG(breakTime) AS INTEGER) AS breakTime " +
+                "FROM (" +
+                "    SELECT * FROM stat " +
+                "    WHERE topicId = :topicId " +
+                "    ORDER BY date DESC " +
+                "    LIMIT :n" +
+                ") " +
+                "WHERE focusTimeQ1 > 0 OR focusTimeQ2 > 0 OR focusTimeQ3 > 0 OR focusTimeQ4 > 0"
+    )
+    fun getLastNDaysAvgStatsByTopic(n: Int, topicId: Long): Flow<StatTime?>
+
+    @Query("SELECT SUM(focusTimeQ1 + focusTimeQ2 + focusTimeQ3 + focusTimeQ4) FROM stat WHERE topicId = :topicId")
+    fun getAllTimeTotalFocusTimeByTopic(topicId: Long): Flow<Long?>
 }

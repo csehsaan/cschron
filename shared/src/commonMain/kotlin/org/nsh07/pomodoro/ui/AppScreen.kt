@@ -128,8 +128,10 @@ fun AppScreen(
     val backStack = timerViewModel.rootBackstack
     val currentRoute = backStack.lastOrNull()
     val isAod = currentRoute is Screen.AOD
+    val isStatsDetail = currentRoute is Screen.Stats && statsViewModel.backStack.lastOrNull() != Screen.Stats.Main
+    val isSettingsDetail = currentRoute is Screen.Settings && settingsViewModel.backStack.lastOrNull() != Screen.Settings.Main
     val showNavigationRail = isMediumOrWider && !isAod
-    val showFloatingNavigationBar = !isMediumOrWider && !isAod
+    val showFloatingNavigationBar = !isMediumOrWider && !isAod && !isStatsDetail && !isSettingsDetail
 
     val railState = rememberWideNavigationRailState(
         initialValue = if (isLargeOrWider) WideNavigationRailValue.Expanded

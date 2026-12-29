@@ -50,6 +50,14 @@ interface StatRepository {
 
     fun getAllTimeTotalFocusTime(): Flow<Long?>
 
+    fun getStatByTopic(date: LocalDate, topicId: Long): Flow<Stat?>
+
+    fun getLastNDaysStatsByTopic(n: Int, topicId: Long): Flow<List<Stat>>
+
+    fun getLastNDaysAvgStatsByTopic(n: Int, topicId: Long): Flow<StatTime?>
+
+    fun getAllTimeTotalFocusTimeByTopic(topicId: Long): Flow<Long?>
+
     fun getAllTimeFocusTimeByTopic(): Flow<List<TopicFocusTime>>
 
     suspend fun getLastDate(): LocalDate?
@@ -157,6 +165,18 @@ class AppStatRepository(
 
     override fun getAllTimeTotalFocusTime(): Flow<Long?> =
         statDao.getAllTimeTotalFocusTime()
+
+    override fun getStatByTopic(date: LocalDate, topicId: Long): Flow<Stat?> =
+        statDao.getStatByTopic(date, topicId)
+
+    override fun getLastNDaysStatsByTopic(n: Int, topicId: Long): Flow<List<Stat>> =
+        statDao.getLastNDaysStatsByTopic(n, topicId)
+
+    override fun getLastNDaysAvgStatsByTopic(n: Int, topicId: Long): Flow<StatTime?> =
+        statDao.getLastNDaysAvgStatsByTopic(n, topicId)
+
+    override fun getAllTimeTotalFocusTimeByTopic(topicId: Long): Flow<Long?> =
+        statDao.getAllTimeTotalFocusTimeByTopic(topicId)
 
     override fun getAllTimeFocusTimeByTopic(): Flow<List<TopicFocusTime>> =
         statDao.getAllTimeFocusTimeByTopic()
