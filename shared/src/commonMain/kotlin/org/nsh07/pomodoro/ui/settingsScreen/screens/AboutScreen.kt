@@ -206,7 +206,7 @@ fun AboutScreen(
                                     fontFamily = typography.bodyLarge.fontFamily
                                 )
                                 Text(
-                                    text = "v2.0.4 (${BuildKonfig.VERSION_CODE})",
+                                    text = "v2.0.5 (${BuildKonfig.VERSION_CODE})",
                                     style = typography.labelLarge,
                                     color = colorScheme.primary
                                 )

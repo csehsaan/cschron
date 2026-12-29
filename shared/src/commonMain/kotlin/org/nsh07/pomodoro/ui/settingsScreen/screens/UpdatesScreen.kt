@@ -138,8 +138,16 @@ fun UpdatesScreen(
     val releaseNotes = remember {
         listOf(
             ReleaseNote(
-                version = "v2.0.4",
+                version = "v2.0.5",
                 date = "Latest",
+                notes = listOf(
+                    "Fixed per-topic manual input saving directly to the selected topic instead of falling back to Overall",
+                    "Individual topic edits now sync automatically with Overall analytics, totals, charts, and streaks"
+                )
+            ),
+            ReleaseNote(
+                version = "v2.0.4",
+                date = "Previous",
                 notes = listOf(
                     "Real GitHub auto-updater on launch + manual Check for updates button",
                     "Fullscreen Material 3 Expressive update dialog with live wavy download bar",

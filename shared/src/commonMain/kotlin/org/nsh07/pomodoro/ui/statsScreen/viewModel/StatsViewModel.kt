@@ -431,8 +431,9 @@ class StatsViewModel(
     fun updateTodayFocusTime(totalMillis: Long) {
         viewModelScope.launch(Dispatchers.IO) {
             val current = todayStat.value
-            val validTopicId = current?.topicId?.takeIf { it > 0L }
-                ?: org.nsh07.pomodoro.data.Topic.DEFAULT_TOPIC_ID
+            val validTopicId = _selectedTopic.value?.id?.takeIf { it > 0L }
+                ?: current?.topicId?.takeIf { it > 0L }
+                ?: Topic.DEFAULT_TOPIC_ID
             val quarter = totalMillis / 4L
             val remainder = totalMillis - (quarter * 3L)
             statRepository.replaceStat(
@@ -452,8 +453,9 @@ class StatsViewModel(
     fun updateTodayBreakTime(totalMillis: Long) {
         viewModelScope.launch(Dispatchers.IO) {
             val current = todayStat.value
-            val validTopicId = current?.topicId?.takeIf { it > 0L }
-                ?: org.nsh07.pomodoro.data.Topic.DEFAULT_TOPIC_ID
+            val validTopicId = _selectedTopic.value?.id?.takeIf { it > 0L }
+                ?: current?.topicId?.takeIf { it > 0L }
+                ?: Topic.DEFAULT_TOPIC_ID
             statRepository.replaceStat(
                 Stat(
                     date = LocalDate.now(),
@@ -470,8 +472,9 @@ class StatsViewModel(
 
     fun updateDateFocusTime(date: LocalDate, existingStat: Stat?, totalMillis: Long) {
         viewModelScope.launch(Dispatchers.IO) {
-            val validTopicId = existingStat?.topicId?.takeIf { it > 0L }
-                ?: org.nsh07.pomodoro.data.Topic.DEFAULT_TOPIC_ID
+            val validTopicId = _selectedTopic.value?.id?.takeIf { it > 0L }
+                ?: existingStat?.topicId?.takeIf { it > 0L }
+                ?: Topic.DEFAULT_TOPIC_ID
             val quarter = totalMillis / 4L
             val remainder = totalMillis - (quarter * 3L)
             statRepository.replaceStat(
