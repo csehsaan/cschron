@@ -138,8 +138,19 @@ fun UpdatesScreen(
     val releaseNotes = remember {
         listOf(
             ReleaseNote(
-                version = "v2.0.5",
+                version = "v2.0.6",
                 date = "Latest",
+                notes = listOf(
+                    "Daily focus goal ring now consistently tracks overall combined focus time across all topic pages",
+                    "Added 'Topics stats' card below Lifetime on Overall stats with colored pills, rotating 7-sided streak cookie, and all-time study totals",
+                    "Added 'Default start page' card switcher (Home | Stats) in Appearance settings",
+                    "Removed leading '0' from Hours & Minutes input boxes (now shows faint placeholder)",
+                    "Added 'Open focus input on launch' toggle in Appearance settings (disabled by default)"
+                )
+            ),
+            ReleaseNote(
+                version = "v2.0.5",
+                date = "Previous",
                 notes = listOf(
                     "Fixed per-topic manual input saving directly to the selected topic instead of falling back to Overall",
                     "Individual topic edits now sync automatically with Overall analytics, totals, charts, and streaks"

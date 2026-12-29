@@ -67,8 +67,10 @@ fun EditStatBottomSheet(
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val initialTotalMinutes = (initialMillis / 60_000L).coerceAtLeast(0L)
-    var hoursText by remember(initialMillis) { mutableStateOf((initialTotalMinutes / 60L).toString()) }
-    var minutesText by remember(initialMillis) { mutableStateOf((initialTotalMinutes % 60L).toString()) }
+    val initialHours = initialTotalMinutes / 60L
+    val initialMinutes = initialTotalMinutes % 60L
+    var hoursText by remember(initialMillis) { mutableStateOf(if (initialHours == 0L) "" else initialHours.toString()) }
+    var minutesText by remember(initialMillis) { mutableStateOf(if (initialMinutes == 0L) "" else initialMinutes.toString()) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -239,6 +241,23 @@ private fun ExpressiveTimeInputBox(
                 ),
                 cursorBrush = SolidColor(colorScheme.primary),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                decorationBox = { innerTextField ->
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth()) {
+                        if (value.isEmpty()) {
+                            Text(
+                                text = "0",
+                                style = TextStyle(
+                                    fontFamily = typography.bodyLarge.fontFamily,
+                                    fontSize = 40.sp,
+                                    color = colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
+                                    textAlign = TextAlign.Center,
+                                    fontFeatureSettings = "tnum"
+                                )
+                            )
+                        }
+                        innerTextField()
+                    }
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp)

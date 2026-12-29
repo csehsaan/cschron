@@ -129,6 +129,17 @@ class StateRepository(
                 "auto_update",
                 defaults.autoUpdate
             )
+        val defaultStartTab = preferenceRepository.getStringPreference("default_start_tab")
+            ?: preferenceRepository.saveStringPreference(
+                "default_start_tab",
+                defaults.defaultStartTab
+            )
+        val openFocusInputOnLaunch =
+            preferenceRepository.getBooleanPreference("open_focus_input_on_launch")
+                ?: preferenceRepository.saveBooleanPreference(
+                    "open_focus_input_on_launch",
+                    defaults.openFocusInputOnLaunch
+                )
         val aodEnabled = preferenceRepository.getBooleanPreference("aod_enabled")
             ?: preferenceRepository.saveBooleanPreference("aod_enabled", defaults.aodEnabled)
         val alarmEnabled = preferenceRepository.getBooleanPreference("alarm_enabled")
@@ -188,6 +199,8 @@ class StateRepository(
                 blackTheme = blackTheme,
                 flipTimerAnimation = flipTimerAnimation,
                 autoUpdate = autoUpdate,
+                defaultStartTab = defaultStartTab,
+                openFocusInputOnLaunch = openFocusInputOnLaunch,
                 aodEnabled = aodEnabled,
                 alarmEnabled = alarmEnabled,
                 vibrateEnabled = vibrateEnabled,

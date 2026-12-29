@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
@@ -62,6 +63,13 @@ import java.util.Locale
 
 /** A chart's scroll offset, as a fraction of its maximum, and its zoom factor. */
 data class ChartViewport(val scrollFraction: Float = 1f, val zoom: Float = 0f)
+
+/** Per-topic summary displayed in the "Topics stats" card on the Overall stats page. */
+data class TopicStatSummary(
+    val topic: Topic,
+    val totalFocusMillis: Long,
+    val streakDays: Int
+)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class StatsViewModel(
@@ -148,6 +156,15 @@ class StatsViewModel(
     val lastYearXLabelKey = ExtraStore.Key<List<String>>()
 
     private val yearDayFormatter = DateTimeFormatter.ofPattern("d MMM")
+
+    val overallTodayFocus: StateFlow<Long> = statRepository
+        .getTodayStat()
+        .map { it?.totalFocusTime() ?: 0L }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = 0L
+        )
 
     val todayStat = _selectedTopic
         .flatMapLatest { topic ->
@@ -284,6 +301,46 @@ class StatsViewModel(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = 0
+        )
+
+    val topicStatsSummaries: StateFlow<List<TopicStatSummary>> = combine(
+        allTopics,
+        statRepository.getAllTimeFocusTimeByTopic(),
+        statRepository.getLastNDaysTopicStats(365)
+    ) { topics, totals, dailyTopicStats ->
+        val totalsByTopic = totals.associateBy({ it.topicId }, { it.focusTime })
+        val statsByTopic = dailyTopicStats.groupBy { it.topicId }
+        val today = LocalDate.now()
+
+        topics
+            .filter { it.id != Topic.DEFAULT_TOPIC_ID }
+            .map { topic ->
+                val activeDates = statsByTopic[topic.id]
+                    .orEmpty()
+                    .filter { it.totalFocusTime() > 0L }
+                    .map { it.date }
+                    .toSet()
+                var streak = 0
+                var cursor = today
+                if (cursor !in activeDates) {
+                    cursor = cursor.minusDays(1)
+                }
+                while (cursor in activeDates) {
+                    streak++
+                    cursor = cursor.minusDays(1)
+                }
+                TopicStatSummary(
+                    topic = topic,
+                    totalFocusMillis = totalsByTopic[topic.id] ?: 0L,
+                    streakDays = streak
+                )
+            }
+    }
+        .flowOn(Dispatchers.Default)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
         )
 
     val lastWeekFocusHistoryValues: StateFlow<List<Pair<String, List<Long>>>> =

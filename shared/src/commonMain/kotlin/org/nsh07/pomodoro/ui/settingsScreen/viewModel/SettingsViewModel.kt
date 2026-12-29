@@ -164,6 +164,14 @@ class SettingsViewModel(
                 SettingsKey.AUTO_UPDATE,
                 action.enabled
             )
+            is SettingsAction.SaveDefaultStartTab -> saveSetting(
+                SettingsKey.DEFAULT_START_TAB,
+                action.tab
+            )
+            is SettingsAction.SaveOpenFocusInputOnLaunch -> saveSetting(
+                SettingsKey.OPEN_FOCUS_INPUT_ON_LAUNCH,
+                action.enabled
+            )
             is SettingsAction.SaveAodEnabled -> saveSetting(SettingsKey.AOD_ENABLED, action.enabled)
 
             is SettingsAction.SaveFocusGoal -> saveSetting(
@@ -370,6 +378,7 @@ class SettingsViewModel(
                 when (key) {
                     SettingsKey.ALARM_SOUND -> currentState.copy(alarmSoundUri = value)
                     SettingsKey.THEME -> currentState.copy(theme = value)
+                    SettingsKey.DEFAULT_START_TAB -> currentState.copy(defaultStartTab = value)
                     else -> currentState
                 }
             }
@@ -386,6 +395,7 @@ class SettingsViewModel(
                     SettingsKey.BLACK_THEME -> currentState.copy(blackTheme = value)
                     SettingsKey.FLIP_TIMER_ANIMATION -> currentState.copy(flipTimerAnimation = value)
                     SettingsKey.AUTO_UPDATE -> currentState.copy(autoUpdate = value)
+                    SettingsKey.OPEN_FOCUS_INPUT_ON_LAUNCH -> currentState.copy(openFocusInputOnLaunch = value)
                     SettingsKey.AOD_ENABLED -> currentState.copy(aodEnabled = value)
                     SettingsKey.MEDIA_VOLUME_FOR_ALARM -> currentState.copy(mediaVolumeForAlarm = value)
                     SettingsKey.SINGLE_PROGRESS_BAR -> currentState.copy(singleProgressBar = value)

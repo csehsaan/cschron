@@ -34,5 +34,7 @@ enum class SettingsKey(val key: String) {
     VIBRATION_OFF_DURATION("vibration_off_duration"),
     VIBRATION_AMPLITUDE("vibration_amplitude"),
     FLIP_TIMER_ANIMATION("flip_timer_animation"),
-    AUTO_UPDATE("auto_update")
+    AUTO_UPDATE("auto_update"),
+    DEFAULT_START_TAB("default_start_tab"),
+    OPEN_FOCUS_INPUT_ON_LAUNCH("open_focus_input_on_launch")
 }

@@ -20,9 +20,11 @@ package org.nsh07.pomodoro.ui.settingsScreen.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -32,8 +34,14 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LargeFlexibleTopAppBar
+import androidx.compose.material3.MaterialTheme.colorScheme
+import androidx.compose.material3.MaterialTheme.shapes
+import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -43,6 +51,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.tooling.preview.Preview
@@ -271,6 +280,87 @@ fun AppearanceSettings(
                         colors = listItemColors,
                         enabled = isPlus,
                         shapes = segmentedListItemShapes(3, 4)
+                    )
+                }
+
+                item { Spacer(Modifier.height(12.dp)) }
+
+                item {
+                    val options = listOf("timer" to "Home", "stats" to "Stats")
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(shapes.extraLarge)
+                            .background(listItemColors.containerColor)
+                            .padding(16.dp)
+                    ) {
+                        Text(
+                            text = "Default start page",
+                            style = typography.titleMedium,
+                            color = colorScheme.onSurface
+                        )
+                        Text(
+                            text = "Choose which screen opens when CSchron launches",
+                            style = typography.bodySmall,
+                            color = colorScheme.onSurfaceVariant
+                        )
+                        SingleChoiceSegmentedButtonRow(
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            options.forEachIndexed { index, (value, label) ->
+                                SegmentedButton(
+                                    selected = settingsState.defaultStartTab == value,
+                                    onClick = {
+                                        haptic.performToggle(true)
+                                        onAction(SettingsAction.SaveDefaultStartTab(value))
+                                    },
+                                    shape = SegmentedButtonDefaults.itemShape(
+                                        index = index,
+                                        count = options.size
+                                    ),
+                                    colors = SegmentedButtonDefaults.colors(
+                                        activeContainerColor = colorScheme.primaryContainer,
+                                        activeContentColor = colorScheme.onPrimaryContainer
+                                    ),
+                                    label = { Text(label) }
+                                )
+                            }
+                        }
+                    }
+                }
+
+                item {
+                    SegmentedListItem(
+                        onClick = {
+                            val next = !settingsState.openFocusInputOnLaunch
+                            haptic.performToggle(next)
+                            onAction(SettingsAction.SaveOpenFocusInputOnLaunch(next))
+                        },
+                        content = { Text("Open focus input on launch") },
+                        supportingContent = { Text("Show the manual focus edit sheet every time CSchron opens") },
+                        trailingContent = {
+                            Switch(
+                                checked = settingsState.openFocusInputOnLaunch,
+                                onCheckedChange = {
+                                    haptic.performToggle(it)
+                                    onAction(SettingsAction.SaveOpenFocusInputOnLaunch(it))
+                                },
+                                thumbContent = {
+                                    Icon(
+                                        painter = painterResource(
+                                            if (settingsState.openFocusInputOnLaunch) Res.drawable.check
+                                            else Res.drawable.clear
+                                        ),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(SwitchDefaults.IconSize),
+                                    )
+                                },
+                                colors = switchColors
+                            )
+                        },
+                        colors = listItemColors,
+                        shapes = segmentedListItemShapes(0, 1)
                     )
                 }
 

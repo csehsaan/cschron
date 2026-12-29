@@ -85,6 +85,8 @@ fun StatsScreenRoot(
     val allTopics by viewModel.allTopics.collectAsStateWithLifecycle()
     val selectedTopic by viewModel.selectedTopic.collectAsStateWithLifecycle()
     val currentStreakDays by viewModel.currentStreakDays.collectAsStateWithLifecycle()
+    val overallTodayFocus by viewModel.overallTodayFocus.collectAsStateWithLifecycle()
+    val topicStatsSummaries by viewModel.topicStatsSummaries.collectAsStateWithLifecycle()
 
     val colorScheme = colorScheme
 
@@ -170,6 +172,8 @@ fun StatsScreenRoot(
                             selectedTopic = selectedTopic,
                             onSelectTopic = viewModel::selectTopic,
                             currentStreakDays = currentStreakDays,
+                            overallTodayFocus = overallTodayFocus,
+                            topicStatsSummaries = topicStatsSummaries,
                             modifier = modifier
                         )
                     }

@@ -30,6 +30,8 @@ data class SettingsState(
     val blackTheme: Boolean = false,
     val flipTimerAnimation: Boolean = true,
     val autoUpdate: Boolean = true,
+    val defaultStartTab: String = "timer",
+    val openFocusInputOnLaunch: Boolean = false,
     val aodEnabled: Boolean = false,
     val alarmEnabled: Boolean = true,
     val vibrateEnabled: Boolean = true,

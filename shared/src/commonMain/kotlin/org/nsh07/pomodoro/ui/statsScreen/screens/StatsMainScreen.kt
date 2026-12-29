@@ -18,6 +18,12 @@
 package org.nsh07.pomodoro.ui.statsScreen.screens
 
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -42,6 +48,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.shapes
 import androidx.compose.material3.MaterialTheme.typography
@@ -52,6 +59,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -60,6 +68,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -82,6 +92,7 @@ import org.nsh07.pomodoro.ui.statsScreen.components.EditStatBottomSheet
 import org.nsh07.pomodoro.ui.statsScreen.components.TimeColumnChart
 import org.nsh07.pomodoro.ui.statsScreen.components.TimeLineChart
 import org.nsh07.pomodoro.ui.statsScreen.components.sharedBoundsReveal
+import org.nsh07.pomodoro.ui.statsScreen.viewModel.TopicStatSummary
 import org.nsh07.pomodoro.ui.theme.CustomColors.listItemColors
 import org.nsh07.pomodoro.ui.theme.CustomColors.topBarColors
 import org.nsh07.pomodoro.ui.theme.LocalAppFonts
@@ -137,6 +148,8 @@ fun SharedTransitionScope.StatsMainScreen(
     selectedTopic: Topic? = null,
     onSelectTopic: (Topic?) -> Unit = {},
     currentStreakDays: Int = 0,
+    overallTodayFocus: Long = 0L,
+    topicStatsSummaries: List<TopicStatSummary> = emptyList(),
     modifier: Modifier = Modifier,
     appInfo: AppInfo = koinInject(),
 ) {
@@ -353,9 +366,8 @@ fun SharedTransitionScope.StatsMainScreen(
             item { Spacer(Modifier.height(8.dp)) }
 
             item {
-                val todayFocus = todayStat?.totalFocusTime() ?: 0L
                 val hasGoal = goal > 0L
-                val goalProgress = if (hasGoal) (todayFocus.toFloat() / goal.toFloat()).coerceIn(0f, 1f) else 0f
+                val goalProgress = if (hasGoal) (overallTodayFocus.toFloat() / goal.toFloat()).coerceIn(0f, 1f) else 0f
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -378,7 +390,7 @@ fun SharedTransitionScope.StatsMainScreen(
                                 modifier = Modifier.size(28.dp)
                             )
                             Text(
-                                text = "${millisecondsToHoursMinutes(todayFocus, hoursMinutesFormat)} / ${millisecondsToHoursMinutes(goal, hoursMinutesFormat)}",
+                                text = "${millisecondsToHoursMinutes(overallTodayFocus, hoursMinutesFormat)} / ${millisecondsToHoursMinutes(goal, hoursMinutesFormat)}",
                                 style = typography.labelLarge,
                                 color = colorScheme.onSurface
                             )
@@ -754,6 +766,89 @@ fun SharedTransitionScope.StatsMainScreen(
                             style = typography.titleSmall,
                             modifier = Modifier.padding(bottom = 5.2.dp)
                         )
+                    }
+                }
+            }
+
+            val isOverallView = selectedTopic == null || selectedTopic.id == Topic.DEFAULT_TOPIC_ID
+            if (isOverallView && topicStatsSummaries.isNotEmpty()) {
+                item { Spacer(Modifier.height(12.dp)) }
+
+                item {
+                    val infiniteTransition = rememberInfiniteTransition(label = "cookieRotation")
+                    val rotation by infiniteTransition.animateFloat(
+                        initialValue = 0f,
+                        targetValue = 360f,
+                        animationSpec = infiniteRepeatable(
+                            animation = tween(durationMillis = 12000, easing = LinearEasing),
+                            repeatMode = RepeatMode.Restart
+                        ),
+                        label = "cookieAngle"
+                    )
+
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(cardShape)
+                            .background(listItemColors.containerColor)
+                            .padding(20.dp)
+                    ) {
+                        Text(
+                            text = "Topics stats",
+                            style = typography.headlineSmall,
+                            color = colorScheme.onSurface
+                        )
+
+                        topicStatsSummaries.forEach { summary ->
+                            val topicColor = summary.topic.color
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(shapes.extraLarge)
+                                    .background(topicColor.copy(alpha = 0.18f))
+                                    .clickable { onSelectTopic(summary.topic) }
+                                    .padding(horizontal = 16.dp, vertical = 10.dp)
+                            ) {
+                                Text(
+                                    text = summary.topic.name,
+                                    style = typography.titleMedium,
+                                    color = colorScheme.onSurface,
+                                    modifier = Modifier.weight(1f)
+                                )
+
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier.size(40.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .graphicsLayer { rotationZ = rotation }
+                                            .background(
+                                                color = topicColor,
+                                                shape = MaterialShapes.Cookie7Sided.toShape()
+                                            )
+                                    )
+                                    Text(
+                                        text = summary.streakDays.toString(),
+                                        style = typography.labelLarge,
+                                        color = colorScheme.onPrimary
+                                    )
+                                }
+
+                                Text(
+                                    text = millisecondsToHoursMinutes(
+                                        summary.totalFocusMillis,
+                                        hoursMinutesFormat
+                                    ),
+                                    style = typography.titleMedium,
+                                    color = topicColor
+                                )
+                            }
+                        }
                     }
                 }
             }

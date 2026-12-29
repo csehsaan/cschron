@@ -74,6 +74,7 @@ import tomato.shared.generated.resources.monitoring_filled
 import tomato.shared.generated.resources.settings
 import org.nsh07.pomodoro.BuildKonfig
 import org.nsh07.pomodoro.ui.settingsScreen.components.UpdateFullScreenDialog
+import org.nsh07.pomodoro.ui.statsScreen.components.EditStatBottomSheet
 import org.nsh07.pomodoro.utils.UpdateChecker
 import org.nsh07.pomodoro.utils.UpdateInfo
 import tomato.shared.generated.resources.settings_filled
@@ -99,6 +100,36 @@ fun AppScreen(
 
     var launchUpdateInfo by remember { mutableStateOf<UpdateInfo?>(null) }
     var launchUpdateChecked by rememberSaveable { mutableStateOf(false) }
+    var startTabApplied by rememberSaveable { mutableStateOf(false) }
+    var showLaunchFocusInput by remember { mutableStateOf(false) }
+    var launchFocusInputShown by rememberSaveable { mutableStateOf(false) }
+    val todayStatForLaunch by statsViewModel.todayStat.collectAsStateWithLifecycle()
+
+    LaunchedEffect(settingsState.openFocusInputOnLaunch) {
+        if (settingsState.openFocusInputOnLaunch && !launchFocusInputShown) {
+            launchFocusInputShown = true
+            showLaunchFocusInput = true
+        }
+    }
+
+    if (showLaunchFocusInput) {
+        EditStatBottomSheet(
+            title = "Edit focus time",
+            initialMillis = todayStatForLaunch?.totalFocusTime() ?: 0L,
+            onDismiss = { showLaunchFocusInput = false },
+            onSave = statsViewModel::updateTodayFocusTime
+        )
+    }
+
+    LaunchedEffect(settingsState.defaultStartTab) {
+        if (!startTabApplied && settingsState.defaultStartTab == "stats") {
+            startTabApplied = true
+            val bs = timerViewModel.rootBackstack
+            if (bs.lastOrNull() == Screen.Timer) {
+                bs.add(Screen.Stats.Main)
+            }
+        }
+    }
 
     LaunchedEffect(settingsState.autoUpdate) {
         if (settingsState.autoUpdate && !launchUpdateChecked) {
