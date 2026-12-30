@@ -30,6 +30,8 @@ sealed interface SettingsAction {
     data class SaveAutoUpdate(val enabled: Boolean) : SettingsAction
     data class SaveDefaultStartTab(val tab: String) : SettingsAction
     data class SaveOpenFocusInputOnLaunch(val enabled: Boolean) : SettingsAction
+    data class SaveMonochromeTopicPills(val enabled: Boolean) : SettingsAction
+    data class SaveImmersiveMode(val enabled: Boolean) : SettingsAction
     data class SaveAodEnabled(val enabled: Boolean) : SettingsAction
     data class SaveDndEnabled(val enabled: Boolean) : SettingsAction
     data class SaveMediaVolumeForAlarm(val enabled: Boolean) : SettingsAction

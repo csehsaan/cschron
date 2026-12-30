@@ -23,7 +23,7 @@
     <string name="always_on_display">Always On Display</string>
     <string name="always_on_display_desc">Tap anywhere when viewing the timer to switch to AOD mode</string>
     <string name="app_name">CSchron</string>
-    <string name="app_name_plus">CSchron</string>
+    <string name="app_name_plus">CSchron+</string>
     <string name="appearance">Appearance</string>
     <string name="auto_start_next_timer">Auto start next timer</string>
     <string name="auto_start_next_timer_desc">Start next timer after stopping an alarm</string>

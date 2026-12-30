@@ -140,6 +140,18 @@ class StateRepository(
                     "open_focus_input_on_launch",
                     defaults.openFocusInputOnLaunch
                 )
+        val monochromeTopicPills =
+            preferenceRepository.getBooleanPreference("monochrome_topic_pills")
+                ?: preferenceRepository.saveBooleanPreference(
+                    "monochrome_topic_pills",
+                    defaults.monochromeTopicPills
+                )
+        val immersiveMode =
+            preferenceRepository.getBooleanPreference("immersive_mode")
+                ?: preferenceRepository.saveBooleanPreference(
+                    "immersive_mode",
+                    defaults.immersiveMode
+                )
         val aodEnabled = preferenceRepository.getBooleanPreference("aod_enabled")
             ?: preferenceRepository.saveBooleanPreference("aod_enabled", defaults.aodEnabled)
         val alarmEnabled = preferenceRepository.getBooleanPreference("alarm_enabled")
@@ -201,6 +213,8 @@ class StateRepository(
                 autoUpdate = autoUpdate,
                 defaultStartTab = defaultStartTab,
                 openFocusInputOnLaunch = openFocusInputOnLaunch,
+                monochromeTopicPills = monochromeTopicPills,
+                immersiveMode = immersiveMode,
                 aodEnabled = aodEnabled,
                 alarmEnabled = alarmEnabled,
                 vibrateEnabled = vibrateEnabled,

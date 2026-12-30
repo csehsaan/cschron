@@ -91,6 +91,14 @@ class StatsViewModel(
 
     fun selectTopic(topic: Topic?) {
         _selectedTopic.value = topic
+        // Two-way sync: also switch the active timer topic when no session is running
+        if (!stateRepository.timerState.value.sessionActive) {
+            val targetTopic = topic ?: allTopics.value.firstOrNull { it.id == Topic.DEFAULT_TOPIC_ID }
+                ?: Topic.defaultTopic
+            viewModelScope.launch {
+                stateRepository.setTopic(targetTopic)
+            }
+        }
     }
 
     init {
@@ -342,6 +350,22 @@ class StatsViewModel(
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
+
+    fun getTopicCalendarData(topicId: Long) =
+        statRepository.getLastNDaysStatsByTopic(31, topicId)
+            .map { list ->
+                if (list.isEmpty()) emptyList()
+                else {
+                    val reversedList = list.reversed()
+                    buildList {
+                        repeat(reversedList.first().date.dayOfWeek.value - DayOfWeek.MONDAY.value) {
+                            add(null)
+                        }
+                        addAll(reversedList)
+                    }
+                }
+            }
+            .flowOn(Dispatchers.Default)
 
     val lastWeekFocusHistoryValues: StateFlow<List<Pair<String, List<Long>>>> =
         lastWeekStatsFlow

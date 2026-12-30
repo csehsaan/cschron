@@ -11,7 +11,13 @@
 package org.nsh07.pomodoro.ui.settingsScreen.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -32,6 +38,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -68,6 +75,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
@@ -135,11 +143,38 @@ fun UpdatesScreen(
     var changelogExpanded by rememberSaveable { mutableStateOf(false) }
     val arrowRotation by animateFloatAsState(if (changelogExpanded) 180f else 0f)
 
+    val cookieTransition = rememberInfiniteTransition(label = "heroCookie")
+    val cookieRotation by cookieTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 14000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "heroCookieAngle"
+    )
+
     val releaseNotes = remember {
         listOf(
             ReleaseNote(
-                version = "v2.0.6",
+                version = "v2.0.7",
                 date = "Latest",
+                notes = listOf(
+                    "Moved 'Check for updates' inside the Auto update hero card with rotating CSchron cookie badge",
+                    "Two-way topic sync: switching topics on Stats also updates the Home/Timer topic when idle",
+                    "Added 'Other apps from CS' and 'Web apps' sections at the bottom of About",
+                    "Swipe down (pull-to-refresh) on Stats switches back to Overall with bounce & shuffle heading animation",
+                    "Tapping a topic pill in Topics stats opens a standalone topic-colored calendar bottom sheet",
+                    "Added 'Monochrome topic pills' toggle in Appearance settings",
+                    "Added 'Immersive mode' toggle in Appearance to hide status bar & bottom gesture bar",
+                    "Updated top Settings promo label to 'CSchron+'",
+                    "Added serverless .csh backup UI with WorkManager auto-backup (6h, 12h, Daily, Weekly, On change)",
+                    "Added 'Disable battery optimization' exemption card for reliable background auto-backup"
+                )
+            ),
+            ReleaseNote(
+                version = "v2.0.6",
+                date = "Previous",
                 notes = listOf(
                     "Daily focus goal ring now consistently tracks overall combined focus time across all topic pages",
                     "Added 'Topics stats' card below Lifetime on Overall stats with colored pills, rotating 7-sided streak cookie, and all-time study totals",
@@ -279,18 +314,26 @@ fun UpdatesScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Icon(
-                                    painterResource(Res.drawable.ic_launcher_monochrome),
-                                    contentDescription = null,
-                                    tint = colorScheme.primary,
-                                    modifier = Modifier
-                                        .size(56.dp)
-                                        .background(
-                                            colorScheme.onPrimary,
-                                            MaterialShapes.Cookie12Sided.toShape()
-                                        )
-                                        .padding(6.dp)
-                                )
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier.size(56.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(56.dp)
+                                            .graphicsLayer { rotationZ = cookieRotation }
+                                            .background(
+                                                colorScheme.onPrimary,
+                                                MaterialShapes.Cookie12Sided.toShape()
+                                            )
+                                    )
+                                    Icon(
+                                        painterResource(Res.drawable.ic_launcher_monochrome),
+                                        contentDescription = null,
+                                        tint = colorScheme.primary,
+                                        modifier = Modifier.size(36.dp)
+                                    )
+                                }
                                 Spacer(Modifier.width(16.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
@@ -365,6 +408,44 @@ fun UpdatesScreen(
                                         uncheckedTrackColor = colorScheme.primaryContainer.copy(alpha = 0.35f),
                                         uncheckedBorderColor = colorScheme.onPrimary.copy(alpha = 0.6f)
                                     )
+                                )
+                            }
+
+                            Spacer(Modifier.height(14.dp))
+
+                            Button(
+                                onClick = {
+                                    if (!isCheckingUpdate) {
+                                        isCheckingUpdate = true
+                                        activeUpdateInfo = UpdateInfo(
+                                            latestVersion = BuildKonfig.VERSION_NAME,
+                                            currentVersion = BuildKonfig.VERSION_NAME,
+                                            isUpdateAvailable = false,
+                                            releaseNotes = "",
+                                            htmlUrl = "https://github.com/csehsaan/cschron/releases",
+                                            apkDownloadUrl = null
+                                        )
+                                        scope.launch {
+                                            val result = UpdateChecker.checkForUpdates(BuildKonfig.VERSION_NAME)
+                                            isCheckingUpdate = false
+                                            if (result != null) {
+                                                activeUpdateInfo = result
+                                            }
+                                        }
+                                    }
+                                },
+                                shapes = ButtonDefaults.shapes(),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = colorScheme.onPrimary,
+                                    contentColor = colorScheme.primary
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(48.dp)
+                            ) {
+                                Text(
+                                    text = if (isCheckingUpdate) "Checking..." else "Check for updates",
+                                    style = typography.labelLarge
                                 )
                             }
                         }
@@ -460,38 +541,7 @@ fun UpdatesScreen(
                     }
                 }
 
-                // GitHub Releases & manual update check
-                item {
-                    SegmentedListItem(
-                        onClick = {
-                            if (!isCheckingUpdate) {
-                                isCheckingUpdate = true
-                                activeUpdateInfo = UpdateInfo(
-                                    latestVersion = BuildKonfig.VERSION_NAME,
-                                    currentVersion = BuildKonfig.VERSION_NAME,
-                                    isUpdateAvailable = false,
-                                    releaseNotes = "",
-                                    htmlUrl = "https://github.com/csehsaan/cschron/releases",
-                                    apkDownloadUrl = null
-                                )
-                                scope.launch {
-                                    val result = UpdateChecker.checkForUpdates(BuildKonfig.VERSION_NAME)
-                                    isCheckingUpdate = false
-                                    if (result != null) {
-                                        activeUpdateInfo = result
-                                    }
-                                }
-                            }
-                        },
-                        content = { Text("Check for updates") },
-                        supportingContent = { Text("Check GitHub Releases for a newer version") },
-                        trailingContent = {
-                            Icon(painterResource(Res.drawable.open_in_browser), null)
-                        },
-                        shapes = segmentedListItemShapes(0, 2),
-                        colors = listItemColors
-                    )
-                }
+                // GitHub Releases link
                 item {
                     SegmentedListItem(
                         onClick = {
@@ -502,7 +552,7 @@ fun UpdatesScreen(
                         trailingContent = {
                             Icon(painterResource(Res.drawable.open_in_browser), null)
                         },
-                        shapes = segmentedListItemShapes(1, 2),
+                        shapes = segmentedListItemShapes(0, 1),
                         colors = listItemColors
                     )
                 }

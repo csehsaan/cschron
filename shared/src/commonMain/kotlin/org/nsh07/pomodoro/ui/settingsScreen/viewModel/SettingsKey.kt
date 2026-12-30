@@ -36,5 +36,7 @@ enum class SettingsKey(val key: String) {
     FLIP_TIMER_ANIMATION("flip_timer_animation"),
     AUTO_UPDATE("auto_update"),
     DEFAULT_START_TAB("default_start_tab"),
-    OPEN_FOCUS_INPUT_ON_LAUNCH("open_focus_input_on_launch")
+    OPEN_FOCUS_INPUT_ON_LAUNCH("open_focus_input_on_launch"),
+    MONOCHROME_TOPIC_PILLS("monochrome_topic_pills"),
+    IMMERSIVE_MODE("immersive_mode")
 }

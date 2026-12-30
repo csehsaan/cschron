@@ -65,7 +65,7 @@ class AndroidBackupRestoreManager(
                 context.contentResolver,
                 parentDocumentUri,
                 "application/octet-stream", // MIME type
-                "cschron-backup-${Clock.System.now()}.db"
+                "cschron-backup-${Clock.System.now()}.csh"
             )
 
             fileUri?.let {

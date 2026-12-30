@@ -360,7 +360,75 @@ fun AppearanceSettings(
                             )
                         },
                         colors = listItemColors,
-                        shapes = segmentedListItemShapes(0, 1)
+                        shapes = segmentedListItemShapes(0, 3)
+                    )
+                }
+
+                item {
+                    SegmentedListItem(
+                        onClick = {
+                            val next = !settingsState.monochromeTopicPills
+                            haptic.performToggle(next)
+                            onAction(SettingsAction.SaveMonochromeTopicPills(next))
+                        },
+                        content = { Text("Monochrome topic pills") },
+                        supportingContent = { Text("Remove topic colors from pills in the Topics stats card") },
+                        trailingContent = {
+                            Switch(
+                                checked = settingsState.monochromeTopicPills,
+                                onCheckedChange = {
+                                    haptic.performToggle(it)
+                                    onAction(SettingsAction.SaveMonochromeTopicPills(it))
+                                },
+                                thumbContent = {
+                                    Icon(
+                                        painter = painterResource(
+                                            if (settingsState.monochromeTopicPills) Res.drawable.check
+                                            else Res.drawable.clear
+                                        ),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(SwitchDefaults.IconSize),
+                                    )
+                                },
+                                colors = switchColors
+                            )
+                        },
+                        colors = listItemColors,
+                        shapes = segmentedListItemShapes(1, 3)
+                    )
+                }
+
+                item {
+                    SegmentedListItem(
+                        onClick = {
+                            val next = !settingsState.immersiveMode
+                            haptic.performToggle(next)
+                            onAction(SettingsAction.SaveImmersiveMode(next))
+                        },
+                        content = { Text("Immersive mode") },
+                        supportingContent = { Text("Hide the status bar and system navigation bar") },
+                        trailingContent = {
+                            Switch(
+                                checked = settingsState.immersiveMode,
+                                onCheckedChange = {
+                                    haptic.performToggle(it)
+                                    onAction(SettingsAction.SaveImmersiveMode(it))
+                                },
+                                thumbContent = {
+                                    Icon(
+                                        painter = painterResource(
+                                            if (settingsState.immersiveMode) Res.drawable.check
+                                            else Res.drawable.clear
+                                        ),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(SwitchDefaults.IconSize),
+                                    )
+                                },
+                                colors = switchColors
+                            )
+                        },
+                        colors = listItemColors,
+                        shapes = segmentedListItemShapes(2, 3)
                     )
                 }
 

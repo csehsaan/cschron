@@ -2,8 +2,8 @@
 app-minSdk = "26"
 app-targetSdk = "37"
 app-minorApiLevel = "2"
-app-versionName = "2.0.6"
-app-versionCode = "44"
+app-versionName = "2.0.7"
+app-versionCode = "45"
 
 activityCompose = "1.13.0"
 adaptive = "1.4.0-alpha01"

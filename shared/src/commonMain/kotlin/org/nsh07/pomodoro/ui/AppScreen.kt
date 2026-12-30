@@ -376,7 +376,8 @@ fun AppScreen(
                                 entry<Screen.Stats.Main> {
                                     StatsScreenRoot(
                                         contentPadding = contentPadding,
-                                        focusGoal = settingsState.focusGoal
+                                        focusGoal = settingsState.focusGoal,
+                                        monochromeTopicPills = settingsState.monochromeTopicPills
                                     )
                                 }
                             }

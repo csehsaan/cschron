@@ -46,6 +46,8 @@
 -keep class org.nsh07.pomodoro.ui.Screen$** { *; }
 -keep class org.nsh07.pomodoro.utils.UpdateInfo { *; }
 -keep class org.nsh07.pomodoro.utils.UpdateChecker { *; }
+-keep class org.nsh07.pomodoro.utils.PlatformBackupHooks { *; }
+-keep class org.nsh07.pomodoro.service.AutoBackupWorker { *; }
 -keepclassmembers class * {
     @kotlinx.serialization.Serializable *;
 }

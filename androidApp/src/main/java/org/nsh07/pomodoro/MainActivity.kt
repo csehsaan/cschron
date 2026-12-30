@@ -18,7 +18,13 @@
 package org.nsh07.pomodoro
 
 import android.content.Intent
+import android.net.Uri
+import android.os.PowerManager
+import android.provider.Settings
 import androidx.core.content.FileProvider
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -35,12 +41,14 @@ import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.nsh07.pomodoro.data.StateRepository
 import org.nsh07.pomodoro.di.ActivityCallbacks
+import org.nsh07.pomodoro.service.AutoBackupWorker
 import org.nsh07.pomodoro.service.TimerManager
 import org.nsh07.pomodoro.service.TimerService
 import org.nsh07.pomodoro.service.UpdateNotificationHelper
 import org.nsh07.pomodoro.ui.AppScreen
 import org.nsh07.pomodoro.ui.settingsScreen.viewModel.SettingsViewModel
 import org.nsh07.pomodoro.ui.theme.TomatoTheme
+import org.nsh07.pomodoro.utils.PlatformBackupHooks
 import org.nsh07.pomodoro.utils.UpdateChecker
 
 class MainActivity : ComponentActivity() {
@@ -76,6 +84,29 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        PlatformBackupHooks.isIgnoringBatteryOptimizations = {
+            val pm = getSystemService(POWER_SERVICE) as PowerManager
+            pm.isIgnoringBatteryOptimizations(packageName)
+        }
+        PlatformBackupHooks.requestIgnoreBatteryOptimizations = {
+            try {
+                val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                    data = Uri.parse("package:$packageName")
+                }
+                startActivity(intent)
+            } catch (_: Exception) {
+                try {
+                    startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                } catch (_: Exception) { }
+            }
+        }
+        PlatformBackupHooks.scheduleAutoBackup = { frequency ->
+            AutoBackupWorker.schedule(this, frequency)
+        }
+        PlatformBackupHooks.cancelAutoBackup = {
+            AutoBackupWorker.cancel(this)
+        }
+
         activityCallbacks.activityTurnScreenOn = {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
                 setShowWhenLocked(it)
@@ -85,6 +116,17 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val settingsState by settingsViewModel.settingsState.collectAsStateWithLifecycle()
+
+            LaunchedEffect(settingsState.immersiveMode) {
+                val controller = WindowCompat.getInsetsController(window, window.decorView)
+                controller.systemBarsBehavior =
+                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                if (settingsState.immersiveMode) {
+                    controller.hide(WindowInsetsCompat.Type.systemBars())
+                } else {
+                    controller.show(WindowInsetsCompat.Type.systemBars())
+                }
+            }
 
             val darkTheme = when (settingsState.theme) {
                 "dark" -> true

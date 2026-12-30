@@ -62,6 +62,8 @@ import org.nsh07.pomodoro.ui.statsScreen.screens.LastYearScreen
 import org.nsh07.pomodoro.ui.statsScreen.screens.StatsMainScreen
 import org.nsh07.pomodoro.ui.statsScreen.viewModel.ChartViewport
 import org.nsh07.pomodoro.ui.statsScreen.viewModel.StatsViewModel
+import org.nsh07.pomodoro.ui.statsScreen.viewModel.TopicStatSummary
+import org.nsh07.pomodoro.ui.statsScreen.components.TopicCalendarBottomSheet
 import org.nsh07.pomodoro.ui.theme.SeededTheme
 import org.nsh07.pomodoro.utils.OS
 import org.nsh07.pomodoro.utils.currentOS
@@ -79,6 +81,7 @@ fun StatsScreenRoot(
     contentPadding: PaddingValues,
     focusGoal: Long,
     modifier: Modifier = Modifier,
+    monochromeTopicPills: Boolean = false,
     viewModel: StatsViewModel = koinViewModel()
 ) {
     val backStack = viewModel.backStack
@@ -87,6 +90,7 @@ fun StatsScreenRoot(
     val currentStreakDays by viewModel.currentStreakDays.collectAsStateWithLifecycle()
     val overallTodayFocus by viewModel.overallTodayFocus.collectAsStateWithLifecycle()
     val topicStatsSummaries by viewModel.topicStatsSummaries.collectAsStateWithLifecycle()
+    var calendarTopicSummary by remember { mutableStateOf<TopicStatSummary?>(null) }
 
     val colorScheme = colorScheme
 
@@ -174,6 +178,8 @@ fun StatsScreenRoot(
                             currentStreakDays = currentStreakDays,
                             overallTodayFocus = overallTodayFocus,
                             topicStatsSummaries = topicStatsSummaries,
+                            onOpenTopicCalendar = { summary -> calendarTopicSummary = summary },
+                            monochromeTopicPills = monochromeTopicPills,
                             modifier = modifier
                         )
                     }
@@ -270,6 +276,19 @@ fun StatsScreenRoot(
         }
     } else {
         content()
+    }
+
+    calendarTopicSummary?.let { summary ->
+        val topicCalData by remember(summary.topic.id) {
+            viewModel.getTopicCalendarData(summary.topic.id)
+        }.collectAsStateWithLifecycle(emptyList())
+        TopicCalendarBottomSheet(
+            summary = summary,
+            calendarData = topicCalData,
+            minutesFormat = minutesFormat,
+            hoursMinutesFormat = hoursMinutesFormat,
+            onDismiss = { calendarTopicSummary = null }
+        )
     }
 }
 

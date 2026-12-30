@@ -17,13 +17,22 @@
 
 package org.nsh07.pomodoro.ui.statsScreen.screens
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -59,12 +68,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -150,12 +162,16 @@ fun SharedTransitionScope.StatsMainScreen(
     currentStreakDays: Int = 0,
     overallTodayFocus: Long = 0L,
     topicStatsSummaries: List<TopicStatSummary> = emptyList(),
+    onOpenTopicCalendar: (TopicStatSummary) -> Unit = {},
+    monochromeTopicPills: Boolean = false,
     modifier: Modifier = Modifier,
     appInfo: AppInfo = koinInject(),
 ) {
     var showEditFocusSheet by remember { mutableStateOf(false) }
     var showEditBreakSheet by remember { mutableStateOf(false) }
     var topicMenuExpanded by remember { mutableStateOf(false) }
+    val headingBounce = remember { Animatable(1f) }
+    val coroutineScope = rememberCoroutineScope()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val topBarTitleFont = LocalAppFonts.current.topBarTitle
 
@@ -172,19 +188,42 @@ fun SharedTransitionScope.StatsMainScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                             modifier = Modifier
+                                .graphicsLayer {
+                                    scaleX = headingBounce.value
+                                    scaleY = headingBounce.value
+                                }
                                 .clip(shapes.large)
                                 .clickable { topicMenuExpanded = true }
                                 .padding(top = contentPadding.calculateTopPadding())
                                 .padding(horizontal = 8.dp, vertical = 14.dp)
                         ) {
-                            Text(
-                                selectedTopic?.name ?: stringResource(Res.string.stats),
-                                style = LocalTextStyle.current.copy(
-                                    fontFamily = topBarTitleFont,
-                                    fontSize = 32.sp,
-                                    lineHeight = 32.sp
+                            AnimatedContent(
+                                targetState = selectedTopic?.name ?: stringResource(Res.string.stats),
+                                transitionSpec = {
+                                    (slideInVertically(
+                                        animationSpec = spring(
+                                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                                            stiffness = Spring.StiffnessMediumLow
+                                        ),
+                                        initialOffsetY = { -it / 2 }
+                                    ) + fadeIn()).togetherWith(
+                                        slideOutVertically(
+                                            animationSpec = tween(160),
+                                            targetOffsetY = { it / 2 }
+                                        ) + fadeOut()
+                                    )
+                                },
+                                label = "statsHeadingShuffle"
+                            ) { labelText ->
+                                Text(
+                                    labelText,
+                                    style = LocalTextStyle.current.copy(
+                                        fontFamily = topBarTitleFont,
+                                        fontSize = 32.sp,
+                                        lineHeight = 32.sp
+                                    )
                                 )
-                            )
+                            }
                             Icon(
                                 painter = painterResource(Res.drawable.arrow_down),
                                 contentDescription = "Switch topic",
@@ -247,6 +286,30 @@ fun SharedTransitionScope.StatsMainScreen(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection)
     ) { innerPadding ->
         val insets = mergePaddingValues(innerPadding, contentPadding)
+        PullToRefreshBox(
+            isRefreshing = false,
+            onRefresh = {
+                onSelectTopic(null)
+                coroutineScope.launch {
+                    headingBounce.snapTo(1f)
+                    headingBounce.animateTo(
+                        targetValue = 1.07f,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessMedium
+                        )
+                    )
+                    headingBounce.animateTo(
+                        targetValue = 1f,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessLow
+                        )
+                    )
+                }
+            },
+            modifier = Modifier.background(topBarColors.containerColor)
+        ) {
         LazyColumn(
             contentPadding = insets,
             verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -801,15 +864,16 @@ fun SharedTransitionScope.StatsMainScreen(
                         )
 
                         topicStatsSummaries.forEach { summary ->
-                            val topicColor = summary.topic.color
+                            val topicColor = if (monochromeTopicPills) colorScheme.onSurfaceVariant else summary.topic.color
+                            val pillBackground = if (monochromeTopicPills) colorScheme.surfaceContainerHighest else summary.topic.color.copy(alpha = 0.18f)
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(shapes.extraLarge)
-                                    .background(topicColor.copy(alpha = 0.18f))
-                                    .clickable { onSelectTopic(summary.topic) }
+                                    .background(pillBackground)
+                                    .clickable { onOpenTopicCalendar(summary) }
                                     .padding(horizontal = 16.dp, vertical = 10.dp)
                             ) {
                                 Text(
@@ -852,6 +916,7 @@ fun SharedTransitionScope.StatsMainScreen(
                     }
                 }
             }
+        }
         }
     }
 

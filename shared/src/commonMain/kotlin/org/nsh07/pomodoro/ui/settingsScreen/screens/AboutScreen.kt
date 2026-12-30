@@ -98,6 +98,7 @@ import tomato.shared.generated.resources.github
 import tomato.shared.generated.resources.globe
 import tomato.shared.generated.resources.ic_launcher_monochrome
 import tomato.shared.generated.resources.license
+import tomato.shared.generated.resources.open_in_browser
 import tomato.shared.generated.resources.pfp
 import tomato.shared.generated.resources.x
 
@@ -210,7 +211,7 @@ fun AboutScreen(
                                     fontFamily = typography.bodyLarge.fontFamily
                                 )
                                 Text(
-                                    text = "v2.0.6 (${BuildKonfig.VERSION_CODE})",
+                                    text = "v2.0.7 (${BuildKonfig.VERSION_CODE})",
                                     style = typography.labelLarge,
                                     color = colorScheme.primary
                                 )
@@ -312,6 +313,78 @@ fun AboutScreen(
                         colors = listItemColors
                     )
                 }
+
+                item { Spacer(Modifier.height(16.dp)) }
+
+                item {
+                    Text(
+                        text = "Other apps from CS",
+                        style = typography.titleMedium,
+                        color = colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
+
+                item {
+                    val moreApps = remember {
+                        listOf(
+                            Triple("CSWalls", "github.com/csehsaan/cswalls", "https://github.com/csehsaan/cswalls"),
+                            Triple("EhsaanPlay Native", "github.com/csehsaan/ehsaanplay-native", "https://github.com/csehsaan/ehsaanplay-native"),
+                            Triple("Ehsaan Compress", "github.com/csehsaan/ehsaancompress", "https://github.com/csehsaan/ehsaancompress")
+                        )
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        moreApps.forEachIndexed { index, (name, subtitle, url) ->
+                            SegmentedListItem(
+                                onClick = { uriHandler.openUri(url) },
+                                content = { Text(name) },
+                                supportingContent = { Text(subtitle) },
+                                trailingContent = {
+                                    Icon(painterResource(Res.drawable.open_in_browser), null)
+                                },
+                                shapes = segmentedListItemShapes(index, moreApps.size),
+                                colors = listItemColors
+                            )
+                        }
+                    }
+                }
+
+                item { Spacer(Modifier.height(12.dp)) }
+
+                item {
+                    Text(
+                        text = "Web apps",
+                        style = typography.titleMedium,
+                        color = colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
+
+                item {
+                    val webApps = remember {
+                        listOf(
+                            Triple("EhsaanPlay", "ehsaanplay.ai.studio", "https://ehsaanplay.ai.studio"),
+                            Triple("EhsaanQR", "ehsaanqr.ai.studio", "https://ehsaanqr.ai.studio"),
+                            Triple("Link-Lock", "github.com/csehsaan/m3linklock", "https://github.com/csehsaan/m3linklock")
+                        )
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        webApps.forEachIndexed { index, (name, subtitle, url) ->
+                            SegmentedListItem(
+                                onClick = { uriHandler.openUri(url) },
+                                content = { Text(name) },
+                                supportingContent = { Text(subtitle) },
+                                trailingContent = {
+                                    Icon(painterResource(Res.drawable.open_in_browser), null)
+                                },
+                                shapes = segmentedListItemShapes(index, webApps.size),
+                                colors = listItemColors
+                            )
+                        }
+                    }
+                }
+
+                item { Spacer(Modifier.height(16.dp)) }
             }
         }
     }
