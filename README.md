@@ -1,5 +1,7 @@
 <div align="center">
 
+<img width="180" height="180" alt="cschron-icon" src="https://github.com/user-attachments/assets/625c10ed-e868-4db3-ab21-18681814b752" />
+
 # CSchron
 
 **A clean, minimalist Material 3 Expressive focus & Pomodoro timer for Android.**
