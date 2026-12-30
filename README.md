@@ -33,6 +33,47 @@
 
 ---
 
+## SCREENSHOTS
+
+<table>
+  <tr>
+    <td align="center">
+   <img width="720" height="1600" alt="Screenshot_20261230-142037" src="https://github.com/user-attachments/assets/65beb4bc-92c5-4363-9cee-ee91f7cac2df" />
+    </td>
+    <td align="center">
+   <img width="720" height="1600" alt="Screenshot_20261230-145101" src="https://github.com/user-attachments/assets/54044d98-cd75-4a22-9909-63aaccc9beee" />
+  </td>
+    <td align="center">
+   <img width="720" height="1600" alt="Screenshot_20261230-145011" src="https://github.com/user-attachments/assets/6d018e08-6e81-4a45-b82f-7f9f9b97add3" />
+    </td>
+  </tr>
+  <tr>
+     <td align="center">
+   <img width="720" height="1600" alt="Screenshot_20261230-145016" src="https://github.com/user-attachments/assets/d5086654-5ef1-4519-9bcb-79a544e8d00a" />
+    </td>
+    <td align="center">
+   <img width="720" height="1600" alt="Screenshot_20261230-151836" src="https://github.com/user-attachments/assets/28afb9f5-32d3-41f0-a58d-0621056c8beb" />
+    </td>
+    <td align="center">
+   <img width="720" height="1600" alt="Screenshot_20261230-145034" src="https://github.com/user-attachments/assets/3aa88ad1-ef7d-42f5-a182-5e557a5c98fe" />
+    </td>
+     </tr>
+     <tr>
+    <td align="center">
+   <img width="720" height="1600" alt="Screenshot_20261230-145040" src="https://github.com/user-attachments/assets/bc5cc88a-98c8-4e48-beaa-5073af5b2e2d" />
+    </td>
+    <td align="center">
+   <img width="720" height="1600" alt="Screenshot_20261230-145153" src="https://github.com/user-attachments/assets/bcd35731-cd70-41cf-bf0e-fbe35ba07ebc" />
+    </td>
+    <td align="center">
+   <img width="720" height="1600" alt="Screenshot_20261230-151721" src="https://github.com/user-attachments/assets/3a28bb49-d0f4-4092-962b-827da0592a9c" />
+    </td>
+  </tr>
+  </tr>
+</table>
+
+---
+
 ## About CS Ehsaan
 
 **CSchron** is developed and maintained by **EHSAAN ULLAH** (`csehsaan`) — building calm, expressive, and useful tools.
