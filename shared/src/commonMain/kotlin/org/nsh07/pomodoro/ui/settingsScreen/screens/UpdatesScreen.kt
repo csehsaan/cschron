@@ -157,8 +157,17 @@ fun UpdatesScreen(
     val releaseNotes = remember {
         listOf(
             ReleaseNote(
-                version = "v2.0.7",
+                version = "v2.0.8",
                 date = "Latest",
+                notes = listOf(
+                    "Manual focus input now records newly added time into the exact current quarter of the day (Q1-Q4), matching real timer behavior",
+                    "Earlier quarters' real recorded timestamps remain intact when adding or reducing manual time",
+                    "Focus breakdown charts now accurately reflect when you actually studied"
+                )
+            ),
+            ReleaseNote(
+                version = "v2.0.7",
+                date = "Previous",
                 notes = listOf(
                     "Moved 'Check for updates' inside the Auto update hero card with rotating CSchron cookie badge",
                     "Two-way topic sync: switching topics on Stats also updates the Home/Timer topic when idle",

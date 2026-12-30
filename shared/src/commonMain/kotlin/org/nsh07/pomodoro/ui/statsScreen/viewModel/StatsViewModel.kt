@@ -57,6 +57,7 @@ import org.nsh07.pomodoro.utils.OS
 import org.nsh07.pomodoro.utils.currentOS
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
@@ -509,22 +510,70 @@ class StatsViewModel(
                 initialValue = Pair(listOf(0L, 0L, 0L, 0L), 0L)
             )
 
+    private fun currentQuarterOfDay(): Int {
+        val currentSecond = LocalTime.now().toSecondOfDay()
+        val secondsInDay = 24 * 60 * 60
+        return when (currentSecond) {
+            in 0 until (secondsInDay / 4) -> 1
+            in (secondsInDay / 4) until (secondsInDay / 2) -> 2
+            in (secondsInDay / 2) until (3 * secondsInDay / 4) -> 3
+            else -> 4
+        }
+    }
+
+    /**
+     * Applies a manual focus edit so it behaves just like real timer data:
+     * - Added time is recorded into the current quarter of the day (Q1: 00-06, Q2: 06-12, Q3: 12-18, Q4: 18-24).
+     * - Earlier quarters' real recorded timestamps remain intact.
+     * - Reduced time is subtracted from the latest active quarters down to 0.
+     */
+    private fun applyFocusToQuarters(existing: Stat?, newTotalMillis: Long): List<Long> {
+        val target = newTotalMillis.coerceAtLeast(0L)
+        val q = mutableListOf(
+            existing?.focusTimeQ1 ?: 0L,
+            existing?.focusTimeQ2 ?: 0L,
+            existing?.focusTimeQ3 ?: 0L,
+            existing?.focusTimeQ4 ?: 0L
+        )
+        val currentTotal = q.sum()
+        val delta = target - currentTotal
+        val quarterIdx = (currentQuarterOfDay() - 1).coerceIn(0, 3)
+
+        when {
+            target == 0L -> return listOf(0L, 0L, 0L, 0L)
+            delta > 0L -> {
+                q[quarterIdx] = q[quarterIdx] + delta
+            }
+            delta < 0L -> {
+                var toRemove = -delta
+                // Remove from current quarter first, then newest -> oldest
+                val order = listOf(quarterIdx, 3, 2, 1, 0).distinct()
+                for (i in order) {
+                    if (toRemove <= 0L) break
+                    val take = minOf(q[i], toRemove)
+                    q[i] -= take
+                    toRemove -= take
+                }
+            }
+        }
+        return q
+    }
+
     fun updateTodayFocusTime(totalMillis: Long) {
         viewModelScope.launch(Dispatchers.IO) {
             val current = todayStat.value
             val validTopicId = _selectedTopic.value?.id?.takeIf { it > 0L }
                 ?: current?.topicId?.takeIf { it > 0L }
                 ?: Topic.DEFAULT_TOPIC_ID
-            val quarter = totalMillis / 4L
-            val remainder = totalMillis - (quarter * 3L)
+            val quarters = applyFocusToQuarters(current, totalMillis)
             statRepository.replaceStat(
                 Stat(
                     date = LocalDate.now(),
                     topicId = validTopicId,
-                    focusTimeQ1 = quarter,
-                    focusTimeQ2 = quarter,
-                    focusTimeQ3 = quarter,
-                    focusTimeQ4 = remainder,
+                    focusTimeQ1 = quarters[0],
+                    focusTimeQ2 = quarters[1],
+                    focusTimeQ3 = quarters[2],
+                    focusTimeQ4 = quarters[3],
                     breakTime = current?.breakTime ?: 0L
                 )
             )
@@ -556,16 +605,15 @@ class StatsViewModel(
             val validTopicId = _selectedTopic.value?.id?.takeIf { it > 0L }
                 ?: existingStat?.topicId?.takeIf { it > 0L }
                 ?: Topic.DEFAULT_TOPIC_ID
-            val quarter = totalMillis / 4L
-            val remainder = totalMillis - (quarter * 3L)
+            val quarters = applyFocusToQuarters(existingStat, totalMillis)
             statRepository.replaceStat(
                 Stat(
                     date = date,
                     topicId = validTopicId,
-                    focusTimeQ1 = quarter,
-                    focusTimeQ2 = quarter,
-                    focusTimeQ3 = quarter,
-                    focusTimeQ4 = remainder,
+                    focusTimeQ1 = quarters[0],
+                    focusTimeQ2 = quarters[1],
+                    focusTimeQ3 = quarters[2],
+                    focusTimeQ4 = quarters[3],
                     breakTime = existingStat?.breakTime ?: 0L
                 )
             )
