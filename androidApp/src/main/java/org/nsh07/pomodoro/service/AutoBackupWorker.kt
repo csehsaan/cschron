@@ -14,7 +14,6 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import org.nsh07.pomodoro.BuildKonfig
 import java.io.FileInputStream
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -35,7 +34,10 @@ class AutoBackupWorker(
             val documentId = DocumentsContract.getTreeDocumentId(treeUri)
             val parentDocumentUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, documentId)
 
-            val dbFile = applicationContext.getDatabasePath(BuildKonfig.DATABASE_NAME)
+            val dbName = applicationContext.databaseList()
+                .firstOrNull { !it.endsWith("-wal") && !it.endsWith("-shm") && !it.endsWith("-journal") }
+                ?: return Result.success()
+            val dbFile = applicationContext.getDatabasePath(dbName)
             if (!dbFile.exists()) return Result.success()
 
             val fileName = "cschron-auto-backup.csh"
