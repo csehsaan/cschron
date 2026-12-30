@@ -32,7 +32,7 @@ data class SettingsState(
     val autoUpdate: Boolean = true,
     val defaultStartTab: String = "timer",
     val openFocusInputOnLaunch: Boolean = false,
-    val monochromeTopicPills: Boolean = false,
+    val monochromeTopicPills: Boolean = true,
     val immersiveMode: Boolean = false,
     val aodEnabled: Boolean = false,
     val alarmEnabled: Boolean = true,

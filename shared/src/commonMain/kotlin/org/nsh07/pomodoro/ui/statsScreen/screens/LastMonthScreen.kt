@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -94,6 +95,7 @@ import tomato.shared.generated.resources.focus_breakdown_desc
 import tomato.shared.generated.resources.focus_history_calendar
 import tomato.shared.generated.resources.focus_history_calendar_desc
 import tomato.shared.generated.resources.focus_per_day_avg
+import tomato.shared.generated.resources.info
 import tomato.shared.generated.resources.last_month
 import tomato.shared.generated.resources.more_info
 import tomato.shared.generated.resources.show_chart
@@ -356,6 +358,23 @@ fun SharedTransitionScope.LastMonthScreen(
                         style = typography.bodySmall,
                         color = colorScheme.onSurfaceVariant
                     )
+                    Spacer(Modifier.height(6.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            painter = painterResource(Res.drawable.info),
+                            contentDescription = null,
+                            tint = colorScheme.primary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = "Long press any date to edit the time manually",
+                            style = typography.labelSmall,
+                            color = colorScheme.primary
+                        )
+                    }
                 }
                 item {
                     FocusHistoryCalendar(

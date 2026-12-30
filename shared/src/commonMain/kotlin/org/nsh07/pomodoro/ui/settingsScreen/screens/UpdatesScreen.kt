@@ -157,8 +157,16 @@ fun UpdatesScreen(
     val releaseNotes = remember {
         listOf(
             ReleaseNote(
-                version = "v2.0.8",
+                version = "v2.0.9",
                 date = "Latest",
+                notes = listOf(
+                    "Enabled 'Monochrome topic pills' toggle by default in Appearance settings",
+                    "Added an info note under Focus history calendar: 'Long press any date to edit the time manually'"
+                )
+            ),
+            ReleaseNote(
+                version = "v2.0.8",
+                date = "Previous",
                 notes = listOf(
                     "Manual focus input now records newly added time into the exact current quarter of the day (Q1-Q4), matching real timer behavior",
                     "Earlier quarters' real recorded timestamps remain intact when adding or reducing manual time",

@@ -4,7 +4,7 @@
 
 **A clean, minimalist Material 3 Expressive focus & Pomodoro timer for Android.**
 
-[![Version](https://img.shields.io/badge/Version-v2.0.8-blue?style=flat-square)](https://github.com/csehsaan/cschron/releases)
+[![Version](https://img.shields.io/badge/Version-v2.0.9-blue?style=flat-square)](https://github.com/csehsaan/cschron/releases)
 [![Platform](https://img.shields.io/badge/Platform-Android-green?style=flat-square)](https://github.com/csehsaan/cschron/releases)
 [![License](https://img.shields.io/badge/License-GPL--3.0-orange?style=flat-square)](LICENSE)
 
