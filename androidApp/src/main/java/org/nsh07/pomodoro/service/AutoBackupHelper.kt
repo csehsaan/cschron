@@ -141,6 +141,7 @@ object AutoBackupHelper {
                             input.copyTo(output)
                         }
                     }
+                    Unit
                 } finally {
                     tempFile.delete()
                 }
