@@ -47,6 +47,7 @@ import org.nsh07.pomodoro.ui.settingsScreen.screens.AppearanceSettings
 import org.nsh07.pomodoro.ui.settingsScreen.screens.SettingsMainScreen
 import org.nsh07.pomodoro.ui.settingsScreen.screens.TimerSettings
 import org.nsh07.pomodoro.ui.settingsScreen.screens.TopicsSettings
+import org.nsh07.pomodoro.ui.settingsScreen.screens.TweaksSettings
 import org.nsh07.pomodoro.ui.settingsScreen.screens.UpdatesScreen
 import org.nsh07.pomodoro.ui.settingsScreen.screens.backupRestore.BackupRestoreScreen
 import org.nsh07.pomodoro.ui.settingsScreen.viewModel.SettingsViewModel
@@ -140,6 +141,18 @@ fun SettingsScreenRoot(
                 metadata = detailPane()
             ) {
                 AlarmSettings(
+                    settingsState = settingsState,
+                    contentPadding = contentPadding,
+                    onAction = viewModel::onAction,
+                    onBack = backStack::onBack,
+                    modifier = modifier
+                )
+            }
+
+            entry<Screen.Settings.Tweaks>(
+                metadata = detailPane()
+            ) {
+                TweaksSettings(
                     settingsState = settingsState,
                     contentPadding = contentPadding,
                     onAction = viewModel::onAction,

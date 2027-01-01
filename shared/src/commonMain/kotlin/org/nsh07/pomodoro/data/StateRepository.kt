@@ -152,6 +152,24 @@ class StateRepository(
                     "immersive_mode",
                     defaults.immersiveMode
                 )
+        val quickAddPreset1 =
+            preferenceRepository.getIntPreference("quick_add_preset_1")
+                ?: preferenceRepository.saveIntPreference(
+                    "quick_add_preset_1",
+                    defaults.quickAddPreset1
+                )
+        val quickAddPreset2 =
+            preferenceRepository.getIntPreference("quick_add_preset_2")
+                ?: preferenceRepository.saveIntPreference(
+                    "quick_add_preset_2",
+                    defaults.quickAddPreset2
+                )
+        val quickAddPreset3 =
+            preferenceRepository.getIntPreference("quick_add_preset_3")
+                ?: preferenceRepository.saveIntPreference(
+                    "quick_add_preset_3",
+                    defaults.quickAddPreset3
+                )
         val aodEnabled = preferenceRepository.getBooleanPreference("aod_enabled")
             ?: preferenceRepository.saveBooleanPreference("aod_enabled", defaults.aodEnabled)
         val alarmEnabled = preferenceRepository.getBooleanPreference("alarm_enabled")
@@ -215,6 +233,9 @@ class StateRepository(
                 openFocusInputOnLaunch = openFocusInputOnLaunch,
                 monochromeTopicPills = monochromeTopicPills,
                 immersiveMode = immersiveMode,
+                quickAddPreset1 = quickAddPreset1,
+                quickAddPreset2 = quickAddPreset2,
+                quickAddPreset3 = quickAddPreset3,
                 aodEnabled = aodEnabled,
                 alarmEnabled = alarmEnabled,
                 vibrateEnabled = vibrateEnabled,

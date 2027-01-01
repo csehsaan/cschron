@@ -164,6 +164,7 @@ fun SharedTransitionScope.StatsMainScreen(
     topicStatsSummaries: List<TopicStatSummary> = emptyList(),
     onOpenTopicCalendar: (TopicStatSummary) -> Unit = {},
     monochromeTopicPills: Boolean = false,
+    quickAddPresets: List<Int> = listOf(15, 25, 60),
     modifier: Modifier = Modifier,
     appInfo: AppInfo = koinInject(),
 ) {
@@ -925,7 +926,8 @@ fun SharedTransitionScope.StatsMainScreen(
             title = stringResource(Res.string.edit_focus_time),
             initialMillis = todayStat?.totalFocusTime() ?: 0L,
             onDismiss = { showEditFocusSheet = false },
-            onSave = onEditTodayFocus
+            onSave = onEditTodayFocus,
+            quickAddPresets = quickAddPresets
         )
     }
 
@@ -934,7 +936,8 @@ fun SharedTransitionScope.StatsMainScreen(
             title = stringResource(Res.string.edit_break_time),
             initialMillis = todayStat?.breakTime ?: 0L,
             onDismiss = { showEditBreakSheet = false },
-            onSave = onEditTodayBreak
+            onSave = onEditTodayBreak,
+            quickAddPresets = quickAddPresets
         )
     }
 }

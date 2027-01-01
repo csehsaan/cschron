@@ -180,6 +180,18 @@ class SettingsViewModel(
                 SettingsKey.IMMERSIVE_MODE,
                 action.enabled
             )
+            is SettingsAction.SaveQuickAddPreset1 -> saveSetting(
+                SettingsKey.QUICK_ADD_PRESET_1,
+                action.minutes
+            )
+            is SettingsAction.SaveQuickAddPreset2 -> saveSetting(
+                SettingsKey.QUICK_ADD_PRESET_2,
+                action.minutes
+            )
+            is SettingsAction.SaveQuickAddPreset3 -> saveSetting(
+                SettingsKey.QUICK_ADD_PRESET_3,
+                action.minutes
+            )
             is SettingsAction.SaveAodEnabled -> saveSetting(SettingsKey.AOD_ENABLED, action.enabled)
 
             is SettingsAction.SaveFocusGoal -> saveSetting(
@@ -426,6 +438,9 @@ class SettingsViewModel(
                     SettingsKey.VIBRATION_ON_DURATION -> currentState.copy(vibrationOnDuration = value.toLong())
                     SettingsKey.VIBRATION_OFF_DURATION -> currentState.copy(vibrationOffDuration = value.toLong())
                     SettingsKey.VIBRATION_AMPLITUDE -> currentState.copy(vibrationAmplitude = value)
+                    SettingsKey.QUICK_ADD_PRESET_1 -> currentState.copy(quickAddPreset1 = value)
+                    SettingsKey.QUICK_ADD_PRESET_2 -> currentState.copy(quickAddPreset2 = value)
+                    SettingsKey.QUICK_ADD_PRESET_3 -> currentState.copy(quickAddPreset3 = value)
                     else -> currentState
                 }
             }

@@ -82,6 +82,7 @@ fun StatsScreenRoot(
     focusGoal: Long,
     modifier: Modifier = Modifier,
     monochromeTopicPills: Boolean = false,
+    quickAddPresets: List<Int> = listOf(15, 25, 60),
     viewModel: StatsViewModel = koinViewModel()
 ) {
     val backStack = viewModel.backStack
@@ -180,6 +181,7 @@ fun StatsScreenRoot(
                             topicStatsSummaries = topicStatsSummaries,
                             onOpenTopicCalendar = { summary -> calendarTopicSummary = summary },
                             monochromeTopicPills = monochromeTopicPills,
+                            quickAddPresets = quickAddPresets,
                             modifier = modifier
                         )
                     }
@@ -233,7 +235,8 @@ fun StatsScreenRoot(
                             scrollState = rememberDetailChartScrollState(
                                 viewModel.summaryChartViewport
                             ),
-                            onEditDateFocus = viewModel::updateDateFocusTime
+                            onEditDateFocus = viewModel::updateDateFocusTime,
+                            quickAddPresets = quickAddPresets
                         )
                     }
 

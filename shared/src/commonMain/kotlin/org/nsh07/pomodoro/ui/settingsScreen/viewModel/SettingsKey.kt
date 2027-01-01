@@ -38,5 +38,8 @@ enum class SettingsKey(val key: String) {
     DEFAULT_START_TAB("default_start_tab"),
     OPEN_FOCUS_INPUT_ON_LAUNCH("open_focus_input_on_launch"),
     MONOCHROME_TOPIC_PILLS("monochrome_topic_pills"),
-    IMMERSIVE_MODE("immersive_mode")
+    IMMERSIVE_MODE("immersive_mode"),
+    QUICK_ADD_PRESET_1("quick_add_preset_1"),
+    QUICK_ADD_PRESET_2("quick_add_preset_2"),
+    QUICK_ADD_PRESET_3("quick_add_preset_3")
 }

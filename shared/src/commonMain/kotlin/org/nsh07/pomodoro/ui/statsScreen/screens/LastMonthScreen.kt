@@ -116,7 +116,8 @@ fun SharedTransitionScope.LastMonthScreen(
     zoomState: VicoZoomState,
     scrollState: VicoScrollState,
     goal: Long,
-    onEditDateFocus: (java.time.LocalDate, Stat?, Long) -> Unit = { _, _, _ -> }
+    onEditDateFocus: (java.time.LocalDate, Stat?, Long) -> Unit = { _, _, _ -> },
+    quickAddPresets: List<Int> = listOf(15, 25, 60)
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
@@ -395,7 +396,8 @@ fun SharedTransitionScope.LastMonthScreen(
             subtitle = stat.date.toString(),
             initialMillis = stat.totalFocusTime(),
             onDismiss = { editingStat = null },
-            onSave = { newMillis -> onEditDateFocus(stat.date, stat, newMillis) }
+            onSave = { newMillis -> onEditDateFocus(stat.date, stat, newMillis) },
+            quickAddPresets = quickAddPresets
         )
     }
 }

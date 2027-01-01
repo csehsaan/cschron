@@ -195,4 +195,5 @@
     <string name="changelog">Changelog</string>
     <string name="changelog_desc">Tap to view release notes for every version</string>
     <string name="up_to_date">You\u0027re up to date</string>
+    <string name="tweaks">Tweaks</string>
 </resources>

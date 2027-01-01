@@ -44,6 +44,9 @@ sealed class Screen : NavKey {
         object Alarm : Settings()
 
         @Serializable
+        object Tweaks : Settings()
+
+        @Serializable
         object Appearance : Settings()
 
         @Serializable

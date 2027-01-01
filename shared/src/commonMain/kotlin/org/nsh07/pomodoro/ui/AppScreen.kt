@@ -119,7 +119,12 @@ fun AppScreen(
             title = "Edit focus time",
             initialMillis = todayStatForLaunch?.totalFocusTime() ?: 0L,
             onDismiss = { showLaunchFocusInput = false },
-            onSave = statsViewModel::updateTodayFocusTime
+            onSave = statsViewModel::updateTodayFocusTime,
+            quickAddPresets = listOf(
+                settingsState.quickAddPreset1,
+                settingsState.quickAddPreset2,
+                settingsState.quickAddPreset3
+            )
         )
     }
 
@@ -377,7 +382,12 @@ fun AppScreen(
                                     StatsScreenRoot(
                                         contentPadding = contentPadding,
                                         focusGoal = settingsState.focusGoal,
-                                        monochromeTopicPills = settingsState.monochromeTopicPills
+                                        monochromeTopicPills = settingsState.monochromeTopicPills,
+                                        quickAddPresets = listOf(
+                                            settingsState.quickAddPreset1,
+                                            settingsState.quickAddPreset2,
+                                            settingsState.quickAddPreset3
+                                        )
                                     )
                                 }
                             }

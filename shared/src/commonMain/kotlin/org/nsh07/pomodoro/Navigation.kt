@@ -36,6 +36,7 @@ import tomato.shared.generated.resources.theme
 import tomato.shared.generated.resources.timer
 import tomato.shared.generated.resources.timer_filled
 import tomato.shared.generated.resources.topics
+import tomato.shared.generated.resources.tweaks
 import tomato.shared.generated.resources.vibrate
 
 val settingsScreens = listOf(
@@ -61,6 +62,12 @@ val settingsScreens = listOf(
             Res.string.vibrate,
             Res.string.media_volume_for_alarm
         )
+    ),
+    SettingsNavItem(
+        Screen.Settings.Tweaks,
+        Res.drawable.palette,
+        Res.string.tweaks,
+        null
     ),
     SettingsNavItem(
         Screen.Settings.Appearance,

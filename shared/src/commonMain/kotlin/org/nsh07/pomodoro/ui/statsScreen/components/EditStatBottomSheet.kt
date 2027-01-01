@@ -63,7 +63,8 @@ fun EditStatBottomSheet(
     initialMillis: Long,
     onDismiss: () -> Unit,
     onSave: (Long) -> Unit,
-    subtitle: String? = null
+    subtitle: String? = null,
+    quickAddPresets: List<Int> = listOf(15, 25, 60)
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val initialTotalMinutes = (initialMillis / 60_000L).coerceAtLeast(0L)
@@ -151,26 +152,15 @@ fun EditStatBottomSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                FilledTonalButton(
-                    onClick = { addMinutes(15L) },
-                    shapes = ButtonDefaults.shapes(),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text("+15m")
-                }
-                FilledTonalButton(
-                    onClick = { addMinutes(25L) },
-                    shapes = ButtonDefaults.shapes(),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text("+25m")
-                }
-                FilledTonalButton(
-                    onClick = { addMinutes(60L) },
-                    shapes = ButtonDefaults.shapes(),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text("+1h")
+                quickAddPresets.forEach { presetMin ->
+                    val label = if (presetMin >= 60 && presetMin % 60 == 0) "+${presetMin / 60}h" else "+${presetMin}m"
+                    FilledTonalButton(
+                        onClick = { addMinutes(presetMin.toLong()) },
+                        shapes = ButtonDefaults.shapes(),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(label)
+                    }
                 }
             }
 

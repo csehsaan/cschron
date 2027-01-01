@@ -157,8 +157,20 @@ fun UpdatesScreen(
     val releaseNotes = remember {
         listOf(
             ReleaseNote(
-                version = "v2.0.9",
+                version = "v2.1.0",
                 date = "Latest",
+                notes = listOf(
+                    "Added Topic Tracker home screen widget (Jetpack Glance) with adaptive wide & compact layouts",
+                    "Add +15m, +25m, or +30m directly to any topic without opening CSchron (with header Undo button)",
+                    "Topic-colored dot & tap-to-open CSchron on each widget row",
+                    "Added new Tweaks tab below Alarm in Settings",
+                    "Customizable manual quick-add presets (default +15m, +25m, +1h) in Tweaks",
+                    "Moved Open focus input on launch, Monochrome topic pills, and Immersive mode toggles into Tweaks"
+                )
+            ),
+            ReleaseNote(
+                version = "v2.0.9",
+                date = "Previous",
                 notes = listOf(
                     "Enabled 'Monochrome topic pills' toggle by default in Appearance settings",
                     "Added an info note under Focus history calendar: 'Long press any date to edit the time manually'"
