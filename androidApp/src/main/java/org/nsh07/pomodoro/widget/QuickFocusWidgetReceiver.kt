@@ -46,7 +46,7 @@ import org.nsh07.pomodoro.data.StatRepository
 import org.nsh07.pomodoro.data.Topic
 import org.nsh07.pomodoro.data.TopicRepository
 
-/** Option B: Minimalist ultra-calm Today widget (single +25 pill per topic). */
+/** Option B: Minimalist ultra-calm Today widget (+15 / +25 / +30 pills per topic, no card or divider). */
 class QuickFocusAppWidget : GlanceAppWidget(), KoinComponent {
     private val topicRepository: TopicRepository by inject()
     private val statRepository: StatRepository by inject()
@@ -171,15 +171,13 @@ private fun QuickFocusContent(rows: List<TopicTrackerRowData>) {
                                 fontWeight = FontWeight.Medium
                             )
                         )
-                        Spacer(GlanceModifier.width(12.dp))
+                        Spacer(GlanceModifier.width(10.dp))
+                        WidgetQuickAddPill(row.topicId, 15)
+                        Spacer(GlanceModifier.width(6.dp))
                         WidgetQuickAddPill(row.topicId, 25)
+                        Spacer(GlanceModifier.width(6.dp))
+                        WidgetQuickAddPill(row.topicId, 30)
                     }
-                    Spacer(
-                        GlanceModifier
-                            .fillMaxWidth()
-                            .height(1.dp)
-                            .background(GlanceTheme.colors.surfaceVariant)
-                    )
                 }
             }
         }

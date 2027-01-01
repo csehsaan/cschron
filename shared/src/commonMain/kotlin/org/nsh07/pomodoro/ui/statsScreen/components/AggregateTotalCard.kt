@@ -8,9 +8,13 @@ package org.nsh07.pomodoro.ui.statsScreen.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
@@ -20,16 +24,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.nsh07.pomodoro.ui.theme.CustomColors.listItemColors
 import org.nsh07.pomodoro.ui.theme.TomatoShapeDefaults.cardShape
 
 /**
- * Monochrome Material 3 Expressive total card where ONLY the numeric values
- * dynamically adopt [colorScheme.primary] (unless [monochrome] is true).
+ * Editorial monochrome Material 3 Expressive total card featuring oversized,
+ * bottom-cropped aggregate duration typography inside a rounded container.
+ *
+ * Numbers use [colorScheme.onSurface] when [monochrome] is true, or
+ * [colorScheme.primary] otherwise.
  */
 @Composable
 fun AggregateTotalCard(
@@ -40,7 +51,7 @@ fun AggregateTotalCard(
     modifier: Modifier = Modifier
 ) {
     val numberColor = if (monochrome) colorScheme.onSurface else colorScheme.primary
-    val unitColor = colorScheme.onSurface
+    val unitColor = if (monochrome) colorScheme.onSurface.copy(alpha = 0.42f) else colorScheme.onSurfaceVariant
 
     val styledDuration = remember(formattedDuration, numberColor, unitColor) {
         buildAnnotatedString {
@@ -51,40 +62,45 @@ fun AggregateTotalCard(
                 while (i < formattedDuration.length && formattedDuration[i].isDigit() == isDigit) {
                     i++
                 }
-                withStyle(SpanStyle(color = if (isDigit) numberColor else unitColor)) {
+                withStyle(
+                    SpanStyle(
+                        color = if (isDigit) numberColor else unitColor,
+                        fontWeight = if (isDigit) FontWeight.Bold else FontWeight.Medium
+                    )
+                ) {
                     append(formattedDuration.substring(start, i))
                 }
             }
         }
     }
 
-    Column(
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+    BoxWithConstraints(
+        contentAlignment = Alignment.BottomCenter,
         modifier = modifier
             .fillMaxWidth()
-            .clip(cardShape)
-            .background(listItemColors.containerColor)
-            .padding(20.dp)
+            .height(72.dp)
+            .clipToBounds()
     ) {
-        Text(
-            text = title,
-            style = typography.headlineSmall,
-            color = colorScheme.onSurface
-        )
+        val charCount = formattedDuration.length.coerceAtLeast(1)
+        val fontSize = remember(maxWidth, charCount) {
+            val estimated = (maxWidth.value / (charCount * 0.54f))
+            estimated.coerceIn(58f, 112f).sp
+        }
 
-        Row(
-            verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        Box(
+            contentAlignment = Alignment.BottomCenter,
+            modifier = Modifier
+                .fillMaxWidth()
+                .offset(y = 22.dp)
         ) {
             Text(
                 text = styledDuration,
-                style = typography.displaySmall
-            )
-            Text(
-                text = subtitle,
-                style = typography.titleSmall,
-                color = colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = 5.2.dp)
+                fontSize = fontSize,
+                lineHeight = fontSize,
+                letterSpacing = (-3).sp,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Clip
             )
         }
     }

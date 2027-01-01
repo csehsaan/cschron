@@ -156,9 +156,7 @@ private fun StackedTopicCard(row: TopicTrackerRowData) {
     Column(
         modifier = GlanceModifier
             .fillMaxWidth()
-            .cornerRadius(20.dp)
-            .background(GlanceTheme.colors.surfaceVariant)
-            .padding(horizontal = 14.dp, vertical = 12.dp)
+            .padding(vertical = 8.dp)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
