@@ -16,22 +16,27 @@
 
 ---
 
-## Features
-
-- **Focus & Break Timer**
-  Distraction-free Pomodoro timer with persistent **CSchron** branding on the home screen until you start a session, smoothly transitioning to **Focus**, **Short Break**, and **Long Break**.
-- **Flipped Wavy Ring Animation (with Toggle)**
-  Features a wavy Material 3 Expressive circular progress ring during Focus sessions and a clean plain ring during Breaks — with a toggle in **Settings → Appearance** to switch back anytime.
+### MAIN FEATURES
 - **Manual Stats Editing**
   Tap the small pencil icon on the **Focus** or **Break** cards in the **Stats** tab to manually adjust today's hours and minutes using an expressive bottom sheet.
 - **Focus History Calendar Editing**
   Long-press any date in **Stats → This month → Focus history calendar** to open a bottom sheet and update that day's focus time.
+
+---
+
+### OTHER FEATURES
+- **Focus & Break Timer**
+  Distraction-free Pomodoro timer with persistent **CSchron** branding on the home screen until you start a session, smoothly transitioning to **Focus**, **Short Break**, and **Long Break**.
+- **Flipped Wavy Ring Animation (with Toggle)**
+  Features a wavy Material 3 Expressive circular progress ring during Focus sessions and a clean plain ring during Breaks — with a toggle in **Settings → Appearance** to switch back anytime.
 - **Real GitHub Auto-Updater & Notifications**
   Checks `csehsaan/cschron` releases on launch (when **Auto update** is enabled in **Settings → Updates and releases**), posts a Material Design update notification with a wavy cookie badge and one-tap **Download** action, and displays a fullscreen update screen with a live wavy download progress bar.
 - **Expandable Changelog**
   View Material-styled release notes for every version directly inside **Settings → Updates and releases**.
 - **Topics, Themes & Widgets**
   Full Material 3 Expressive dynamic theming, black theme, custom color schemes, topics, Always-On Display (AOD), home screen widgets, and local backup & restore.
+- **Auto Updater**
+  no need to manually update the app , this app gets update on fullscreen prompt with notification alert..
 
 ---
 
@@ -76,27 +81,46 @@
 
 ---
 
-## About CS Ehsaan
-
-**CSchron** is developed and maintained by **EHSAAN ULLAH** (`csehsaan`) — building calm, expressive, and useful tools.
-
-- **GitHub:** [github.com/csehsaan/cschron](https://github.com/csehsaan/cschron)
-- **Ehsaan Play:** [github.com/csehsaan/ehsaanplay](https://github.com/csehsaan/ehsaanplay)
-- **Support:** [csehsaanstudio.pages.dev/#support](https://csehsaanstudio.pages.dev/#support)
-- **Instagram:** [@csehsaan](https://instagram.com/csehsaan)
-- **X (Twitter):** [@csehsaan](https://x.com/csehsaan)
-- **YouTube:** [@csehsaan](https://youtube.com/@csehsaan)
-
----
-
 ## License
 
 CSchron is open-source software licensed under the **GNU General Public License v3.0 (GPL-3.0)**. See [LICENSE](LICENSE) for full details.
 
 ---
 
+<p align="center">
+  <a href="https://csehsaanstudio.pages.dev/#spport">
+   <img width="390" height="68" alt="image" src="https://github.com/user-attachments/assets/1c4eff36-12a8-4292-8de0-5aac82f22876" />
+  </a>
+</p>
+
+ <div align="center">
+
+## MORE FROM EHSAAN
+
+
+<p align="center">
+  <a href="https://instagram.com/csehsaan">
+    <img src="https://img.shields.io/badge/INSTAGRAM-D3D3D3?style=for-the-badge&logo=instagram&logoColor=111111&labelColor=D3D3D3" />
+  </a>
+  <a href="https://facebook.com/csehsaan">
+    <img src="https://img.shields.io/badge/FACEBOOK-D3D3D3?style=for-the-badge&logo=facebook&logoColor=111111&labelColor=D3D3D3" />
+  </a>
+  <a href="https://x.com/csehsaan">
+    <img src="https://img.shields.io/badge/X_TWITTER-D3D3D3?style=for-the-badge&logo=x&logoColor=111111&labelColor=D3D3D3" />
+  </a>
+  <a href="https://youtube.com/@csehsaan">
+    <img src="https://img.shields.io/badge/YOUTUBE-D3D3D3?style=for-the-badge&logo=youtube&logoColor=111111&labelColor=D3D3D3" />
+  </a>
+</p>
+
+[EHSAAN QR](https://ehsaanqr.ai.studio) |
+[EHSAAN FLOW](https://ehsaanflow.ai.studio) |
+[EHSAAAN COMPRESS](https://ehsaancompress.ai.studio) |
+[EHSAAN COLOUR](https://ehsaancolour.ai.studio)
+
+---
+
 <div align="center">
-
-<sub><b>CSchron</b> — Stay present. Make time count.</sub>
-
+  
+**CSchron** is developed and maintained by **EHSAAN ULLAH** (`csehsaan`) — building calm, expressive, and useful tools.
 </div>
