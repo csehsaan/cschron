@@ -38,6 +38,7 @@ class AddTopicFocusAction : ActionCallback, KoinComponent {
             .apply()
 
         TopicTrackerAppWidget().update(context, glanceId)
+        QuickFocusAppWidget().updateAll(context)
         TodayAppWidget().updateAll(context)
     }
 

@@ -63,6 +63,7 @@ class UndoLastTopicFocusAction : ActionCallback, KoinComponent {
         prefs.edit().remove(KEY_LAST_TOPIC_ID).remove(KEY_LAST_MINUTES).apply()
 
         TopicTrackerAppWidget().update(context, glanceId)
+        QuickFocusAppWidget().updateAll(context)
         TodayAppWidget().updateAll(context)
     }
 

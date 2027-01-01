@@ -192,6 +192,10 @@ class SettingsViewModel(
                 SettingsKey.QUICK_ADD_PRESET_3,
                 action.minutes
             )
+            is SettingsAction.SaveMonochromeTotalCards -> saveSetting(
+                SettingsKey.MONOCHROME_TOTAL_CARDS,
+                action.enabled
+            )
             is SettingsAction.SaveAodEnabled -> saveSetting(SettingsKey.AOD_ENABLED, action.enabled)
 
             is SettingsAction.SaveFocusGoal -> saveSetting(
@@ -418,6 +422,7 @@ class SettingsViewModel(
                     SettingsKey.OPEN_FOCUS_INPUT_ON_LAUNCH -> currentState.copy(openFocusInputOnLaunch = value)
                     SettingsKey.MONOCHROME_TOPIC_PILLS -> currentState.copy(monochromeTopicPills = value)
                     SettingsKey.IMMERSIVE_MODE -> currentState.copy(immersiveMode = value)
+                    SettingsKey.MONOCHROME_TOTAL_CARDS -> currentState.copy(monochromeTotalCards = value)
                     SettingsKey.AOD_ENABLED -> currentState.copy(aodEnabled = value)
                     SettingsKey.MEDIA_VOLUME_FOR_ALARM -> currentState.copy(mediaVolumeForAlarm = value)
                     SettingsKey.SINGLE_PROGRESS_BAR -> currentState.copy(singleProgressBar = value)

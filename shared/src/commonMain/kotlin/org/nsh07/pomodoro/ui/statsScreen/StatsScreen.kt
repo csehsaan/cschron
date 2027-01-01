@@ -82,6 +82,7 @@ fun StatsScreenRoot(
     focusGoal: Long,
     modifier: Modifier = Modifier,
     monochromeTopicPills: Boolean = false,
+    monochromeTotalCards: Boolean = false,
     quickAddPresets: List<Int> = listOf(15, 25, 60),
     viewModel: StatsViewModel = koinViewModel()
 ) {
@@ -91,6 +92,9 @@ fun StatsScreenRoot(
     val currentStreakDays by viewModel.currentStreakDays.collectAsStateWithLifecycle()
     val overallTodayFocus by viewModel.overallTodayFocus.collectAsStateWithLifecycle()
     val topicStatsSummaries by viewModel.topicStatsSummaries.collectAsStateWithLifecycle()
+    val lastWeekTotalFocus by viewModel.lastWeekTotalFocus.collectAsStateWithLifecycle()
+    val lastMonthTotalFocus by viewModel.lastMonthTotalFocus.collectAsStateWithLifecycle()
+    val lastYearTotalFocus by viewModel.lastYearTotalFocus.collectAsStateWithLifecycle()
     var calendarTopicSummary by remember { mutableStateOf<TopicStatSummary?>(null) }
 
     val colorScheme = colorScheme
@@ -181,6 +185,7 @@ fun StatsScreenRoot(
                             topicStatsSummaries = topicStatsSummaries,
                             onOpenTopicCalendar = { summary -> calendarTopicSummary = summary },
                             monochromeTopicPills = monochromeTopicPills,
+                            monochromeTotalCards = monochromeTotalCards,
                             quickAddPresets = quickAddPresets,
                             modifier = modifier
                         )
@@ -194,6 +199,8 @@ fun StatsScreenRoot(
 
                         LastWeekScreen(
                             goal = focusGoal,
+                            totalFocusMillis = lastWeekTotalFocus,
+                            monochromeTotalCards = monochromeTotalCards,
                             contentPadding = contentPadding,
                             focusBreakdownValues = lastWeekFocusBreakdownValues,
                             focusHistoryValues = lastWeekFocusHistoryValues,
@@ -236,7 +243,9 @@ fun StatsScreenRoot(
                                 viewModel.summaryChartViewport
                             ),
                             onEditDateFocus = viewModel::updateDateFocusTime,
-                            quickAddPresets = quickAddPresets
+                            quickAddPresets = quickAddPresets,
+                            totalFocusMillis = lastMonthTotalFocus,
+                            monochromeTotalCards = monochromeTotalCards
                         )
                     }
 
@@ -249,6 +258,8 @@ fun StatsScreenRoot(
 
                         LastYearScreen(
                             goal = focusGoal,
+                            totalFocusMillis = lastYearTotalFocus,
+                            monochromeTotalCards = monochromeTotalCards,
                             contentPadding = contentPadding,
                             focusBreakdownValues = lastYearFocusBreakdownValues,
                             focusHeatmapData = lastYearFocusHeatmapData,

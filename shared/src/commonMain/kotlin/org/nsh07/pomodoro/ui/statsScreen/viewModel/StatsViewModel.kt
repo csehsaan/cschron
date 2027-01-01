@@ -234,6 +234,21 @@ class StatsViewModel(
         .filter { it.isNotEmpty() }
         .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5000), replay = 1)
 
+    val lastWeekTotalFocus: StateFlow<Long> = lastWeekStatsFlow
+        .map { list -> list.sumOf { it.totalFocusTime() } }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0L)
+
+    val lastMonthTotalFocus: StateFlow<Long> = lastMonthStatsFlow
+        .map { list -> list.sumOf { it.totalFocusTime() } }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0L)
+
+    val lastYearTotalFocus: StateFlow<Long> = lastYearStatsFlow
+        .map { list -> list.sumOf { it.totalFocusTime() } }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0L)
+
     init {
         viewModelScope.launch(Dispatchers.Default) {
             lastWeekStatsFlow.collect { list ->

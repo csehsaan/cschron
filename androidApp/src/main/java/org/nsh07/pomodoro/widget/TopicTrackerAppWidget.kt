@@ -8,13 +8,11 @@ package org.nsh07.pomodoro.widget
 
 import android.content.Context
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
-import androidx.glance.LocalSize
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
@@ -48,24 +46,19 @@ import org.nsh07.pomodoro.data.StatRepository
 import org.nsh07.pomodoro.data.Topic
 import org.nsh07.pomodoro.data.TopicRepository
 
-private data class TopicTrackerRowData(
+internal data class TopicTrackerRowData(
     val topicId: Long,
     val name: String,
     val color: androidx.compose.ui.graphics.Color,
     val todayMinutes: Long
 )
 
+/** Option A: Spacious Stacked Material Pills widget (+15 / +25 / +30 per topic). */
 class TopicTrackerAppWidget : GlanceAppWidget(), KoinComponent {
     private val topicRepository: TopicRepository by inject()
     private val statRepository: StatRepository by inject()
 
-    override val sizeMode: SizeMode = SizeMode.Responsive(
-        setOf(
-            DpSize(180.dp, 180.dp),
-            DpSize(280.dp, 120.dp),
-            DpSize(360.dp, 180.dp)
-        )
-    )
+    override val sizeMode: SizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val topics = topicRepository.getAllTopics().first()
@@ -85,33 +78,30 @@ class TopicTrackerAppWidget : GlanceAppWidget(), KoinComponent {
 
         provideContent {
             GlanceTheme {
-                TopicTrackerContent(rows = rows)
+                StackedTopicTrackerContent(rows = rows)
             }
         }
     }
 }
 
 @Composable
-private fun TopicTrackerContent(rows: List<TopicTrackerRowData>) {
-    val size = LocalSize.current
-    val isWide = size.width >= 260.dp
-
+private fun StackedTopicTrackerContent(rows: List<TopicTrackerRowData>) {
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
-            .cornerRadius(24.dp)
+            .cornerRadius(28.dp)
             .background(GlanceTheme.colors.surface)
-            .padding(14.dp)
+            .padding(16.dp)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = GlanceModifier.fillMaxWidth()
         ) {
             Text(
-                text = if (isWide) "Topic Tracker (Today)" else "Topic Tracker",
+                text = "Topic Tracker",
                 style = TextStyle(
                     color = GlanceTheme.colors.onSurface,
-                    fontSize = 15.sp,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 ),
                 modifier = GlanceModifier.defaultWeight()
@@ -119,10 +109,10 @@ private fun TopicTrackerContent(rows: List<TopicTrackerRowData>) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = GlanceModifier
-                    .cornerRadius(10.dp)
+                    .cornerRadius(12.dp)
                     .background(GlanceTheme.colors.secondaryContainer)
                     .clickable(actionRunCallback<UndoLastTopicFocusAction>())
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                    .padding(horizontal = 10.dp, vertical = 5.dp)
             ) {
                 Text(
                     text = "Undo",
@@ -134,7 +124,8 @@ private fun TopicTrackerContent(rows: List<TopicTrackerRowData>) {
                 )
             }
         }
-        Spacer(GlanceModifier.height(8.dp))
+
+        Spacer(GlanceModifier.height(12.dp))
 
         if (rows.isEmpty()) {
             Box(
@@ -152,12 +143,8 @@ private fun TopicTrackerContent(rows: List<TopicTrackerRowData>) {
         } else {
             LazyColumn(modifier = GlanceModifier.fillMaxSize()) {
                 items(rows) { row ->
-                    if (isWide) {
-                        WideTopicRow(row)
-                    } else {
-                        CompactTopicRow(row)
-                    }
-                    Spacer(GlanceModifier.height(6.dp))
+                    StackedTopicCard(row)
+                    Spacer(GlanceModifier.height(10.dp))
                 }
             }
         }
@@ -165,61 +152,13 @@ private fun TopicTrackerContent(rows: List<TopicTrackerRowData>) {
 }
 
 @Composable
-private fun WideTopicRow(row: TopicTrackerRowData) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = GlanceModifier
-            .fillMaxWidth()
-            .cornerRadius(14.dp)
-            .background(GlanceTheme.colors.surfaceVariant)
-            .padding(horizontal = 10.dp, vertical = 7.dp)
-    ) {
-        Box(
-            modifier = GlanceModifier
-                .width(10.dp)
-                .height(10.dp)
-                .cornerRadius(5.dp)
-                .background(ColorProvider(row.color))
-        ) {}
-        Spacer(GlanceModifier.width(8.dp))
-        Text(
-            text = row.name,
-            maxLines = 1,
-            style = TextStyle(
-                color = GlanceTheme.colors.onSurface,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium
-            ),
-            modifier = GlanceModifier
-                .defaultWeight()
-                .clickable(actionStartActivity<MainActivity>())
-        )
-        Spacer(GlanceModifier.width(6.dp))
-        Text(
-            text = formatMinutes(row.todayMinutes),
-            style = TextStyle(
-                color = GlanceTheme.colors.primary,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold
-            )
-        )
-        Spacer(GlanceModifier.width(8.dp))
-        QuickAddChip(row.topicId, 15)
-        Spacer(GlanceModifier.width(4.dp))
-        QuickAddChip(row.topicId, 25)
-        Spacer(GlanceModifier.width(4.dp))
-        QuickAddChip(row.topicId, 30)
-    }
-}
-
-@Composable
-private fun CompactTopicRow(row: TopicTrackerRowData) {
+private fun StackedTopicCard(row: TopicTrackerRowData) {
     Column(
         modifier = GlanceModifier
             .fillMaxWidth()
-            .cornerRadius(14.dp)
+            .cornerRadius(20.dp)
             .background(GlanceTheme.colors.surfaceVariant)
-            .padding(horizontal = 10.dp, vertical = 8.dp)
+            .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -227,46 +166,49 @@ private fun CompactTopicRow(row: TopicTrackerRowData) {
         ) {
             Box(
                 modifier = GlanceModifier
-                    .width(9.dp)
-                    .height(9.dp)
+                    .width(10.dp)
+                    .height(10.dp)
                     .cornerRadius(5.dp)
                     .background(ColorProvider(row.color))
             ) {}
-            Spacer(GlanceModifier.width(6.dp))
+            Spacer(GlanceModifier.width(10.dp))
             Text(
                 text = row.name,
                 maxLines = 1,
                 style = TextStyle(
                     color = GlanceTheme.colors.onSurface,
-                    fontSize = 13.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Medium
                 ),
                 modifier = GlanceModifier
                     .defaultWeight()
                     .clickable(actionStartActivity<MainActivity>())
             )
+            Spacer(GlanceModifier.width(8.dp))
             Text(
-                text = formatMinutes(row.todayMinutes),
+                text = formatWidgetMinutes(row.todayMinutes),
                 style = TextStyle(
                     color = GlanceTheme.colors.primary,
-                    fontSize = 12.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.Bold
                 )
             )
         }
-        Spacer(GlanceModifier.height(6.dp))
+
+        Spacer(GlanceModifier.height(10.dp))
+
         Row(modifier = GlanceModifier.fillMaxWidth()) {
-            QuickAddChip(row.topicId, 15, GlanceModifier.defaultWeight())
-            Spacer(GlanceModifier.width(4.dp))
-            QuickAddChip(row.topicId, 25, GlanceModifier.defaultWeight())
-            Spacer(GlanceModifier.width(4.dp))
-            QuickAddChip(row.topicId, 30, GlanceModifier.defaultWeight())
+            WidgetQuickAddPill(row.topicId, 15, GlanceModifier.defaultWeight())
+            Spacer(GlanceModifier.width(8.dp))
+            WidgetQuickAddPill(row.topicId, 25, GlanceModifier.defaultWeight())
+            Spacer(GlanceModifier.width(8.dp))
+            WidgetQuickAddPill(row.topicId, 30, GlanceModifier.defaultWeight())
         }
     }
 }
 
 @Composable
-private fun QuickAddChip(
+internal fun WidgetQuickAddPill(
     topicId: Long,
     minutes: Int,
     modifier: GlanceModifier = GlanceModifier
@@ -274,7 +216,7 @@ private fun QuickAddChip(
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .cornerRadius(10.dp)
+            .cornerRadius(14.dp)
             .background(GlanceTheme.colors.primaryContainer)
             .clickable(
                 actionRunCallback<AddTopicFocusAction>(
@@ -284,20 +226,20 @@ private fun QuickAddChip(
                     )
                 )
             )
-            .padding(horizontal = 8.dp, vertical = 5.dp)
+            .padding(horizontal = 10.dp, vertical = 8.dp)
     ) {
         Text(
             text = "+$minutes",
             style = TextStyle(
                 color = GlanceTheme.colors.onPrimaryContainer,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Bold
             )
         )
     }
 }
 
-private fun formatMinutes(totalMinutes: Long): String {
+internal fun formatWidgetMinutes(totalMinutes: Long): String {
     val h = totalMinutes / 60L
     val m = totalMinutes % 60L
     return "${h}h ${m}m"

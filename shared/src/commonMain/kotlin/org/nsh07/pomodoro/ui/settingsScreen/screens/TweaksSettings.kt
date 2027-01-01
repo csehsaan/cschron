@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -28,7 +29,6 @@ import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.shapes
 import androidx.compose.material3.MaterialTheme.typography
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Switch
@@ -44,10 +44,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_EXPANDED_LOWER_BOUND
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -176,9 +180,8 @@ fun TweaksSettings(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            OutlinedTextField(
-                                value = preset1Text,
-                                onValueChange = { input ->
+                            listOf(
+                                Triple(preset1Text, "1st (m)") { input: String ->
                                     if (input.all { it.isDigit() } && input.length <= 3) {
                                         preset1Text = input
                                         input.toIntOrNull()?.takeIf { it > 0 }?.let {
@@ -186,15 +189,7 @@ fun TweaksSettings(
                                         }
                                     }
                                 },
-                                label = { Text("1st (m)") },
-                                singleLine = true,
-                                shape = shapes.large,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                modifier = Modifier.weight(1f)
-                            )
-                            OutlinedTextField(
-                                value = preset2Text,
-                                onValueChange = { input ->
+                                Triple(preset2Text, "2nd (m)") { input: String ->
                                     if (input.all { it.isDigit() } && input.length <= 3) {
                                         preset2Text = input
                                         input.toIntOrNull()?.takeIf { it > 0 }?.let {
@@ -202,28 +197,53 @@ fun TweaksSettings(
                                         }
                                     }
                                 },
-                                label = { Text("2nd (m)") },
-                                singleLine = true,
-                                shape = shapes.large,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                modifier = Modifier.weight(1f)
-                            )
-                            OutlinedTextField(
-                                value = preset3Text,
-                                onValueChange = { input ->
+                                Triple(preset3Text, "3rd (m)") { input: String ->
                                     if (input.all { it.isDigit() } && input.length <= 3) {
                                         preset3Text = input
                                         input.toIntOrNull()?.takeIf { it > 0 }?.let {
                                             onAction(SettingsAction.SaveQuickAddPreset3(it))
                                         }
                                     }
-                                },
-                                label = { Text("3rd (m)") },
-                                singleLine = true,
-                                shape = shapes.large,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                modifier = Modifier.weight(1f)
-                            )
+                                }
+                            ).forEach { (value, label, onChange) ->
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Box(
+                                        contentAlignment = Alignment.Center,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(68.dp)
+                                            .clip(shapes.largeIncreased)
+                                            .background(colorScheme.surfaceContainerHighest)
+                                    ) {
+                                        BasicTextField(
+                                            value = value,
+                                            onValueChange = onChange,
+                                            singleLine = true,
+                                            textStyle = TextStyle(
+                                                fontFamily = typography.bodyLarge.fontFamily,
+                                                fontSize = 28.sp,
+                                                color = colorScheme.onSurface,
+                                                textAlign = TextAlign.Center,
+                                                fontFeatureSettings = "tnum"
+                                            ),
+                                            cursorBrush = SolidColor(colorScheme.primary),
+                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 6.dp)
+                                        )
+                                    }
+                                    Spacer(Modifier.height(6.dp))
+                                    Text(
+                                        text = label,
+                                        style = typography.labelMedium,
+                                        color = colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -260,7 +280,7 @@ fun TweaksSettings(
                             )
                         },
                         colors = listItemColors,
-                        shapes = segmentedListItemShapes(0, 3)
+                        shapes = segmentedListItemShapes(0, 4)
                     )
                 }
 
@@ -294,7 +314,7 @@ fun TweaksSettings(
                             )
                         },
                         colors = listItemColors,
-                        shapes = segmentedListItemShapes(1, 3)
+                        shapes = segmentedListItemShapes(1, 4)
                     )
                 }
 
@@ -328,7 +348,41 @@ fun TweaksSettings(
                             )
                         },
                         colors = listItemColors,
-                        shapes = segmentedListItemShapes(2, 3)
+                        shapes = segmentedListItemShapes(2, 4)
+                    )
+                }
+
+                item {
+                    SegmentedListItem(
+                        onClick = {
+                            val next = !settingsState.monochromeTotalCards
+                            haptic.performToggle(next)
+                            onAction(SettingsAction.SaveMonochromeTotalCards(next))
+                        },
+                        content = { Text("Monochrome total cards") },
+                        supportingContent = { Text("Keep numbers monochrome in Weekly, Monthly, Yearly & Lifetime total cards") },
+                        trailingContent = {
+                            Switch(
+                                checked = settingsState.monochromeTotalCards,
+                                onCheckedChange = {
+                                    haptic.performToggle(it)
+                                    onAction(SettingsAction.SaveMonochromeTotalCards(it))
+                                },
+                                thumbContent = {
+                                    Icon(
+                                        painter = painterResource(
+                                            if (settingsState.monochromeTotalCards) Res.drawable.check
+                                            else Res.drawable.clear
+                                        ),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(SwitchDefaults.IconSize),
+                                    )
+                                },
+                                colors = switchColors
+                            )
+                        },
+                        colors = listItemColors,
+                        shapes = segmentedListItemShapes(3, 4)
                     )
                 }
 

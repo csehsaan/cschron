@@ -157,8 +157,20 @@ fun UpdatesScreen(
     val releaseNotes = remember {
         listOf(
             ReleaseNote(
+                version = "v2.1.1",
+                date = "Ehsaan's birthday special",
+                notes = listOf(
+                    "Added monochrome Aggregate Total cards: Weekly total, Monthly total, Yearly total & updated Lifetime card",
+                    "Only numeric digits adapt to dynamic/topic primary color (plus 'Monochrome total cards' toggle in Tweaks)",
+                    "Restyled Tweaks quick-add preset input boxes to match the expressive focus input sheet",
+                    "Redesigned Topic Tracker widget (Option A: spacious stacked Material You pills)",
+                    "Added new minimalist Quick Focus widget (Option B: calm rows with single +25 pill)",
+                    "Live cross-widget sync between Topic Tracker, Quick Focus, and Today widgets"
+                )
+            ),
+            ReleaseNote(
                 version = "v2.1.0",
-                date = "Latest",
+                date = "Previous",
                 notes = listOf(
                     "Added Topic Tracker home screen widget (Jetpack Glance) with adaptive wide & compact layouts",
                     "Add +15m, +25m, or +30m directly to any topic without opening CSchron (with header Undo button)",

@@ -71,6 +71,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.nsh07.pomodoro.data.Stat
 import org.nsh07.pomodoro.ui.mergePaddingValues
+import org.nsh07.pomodoro.ui.statsScreen.components.AggregateTotalCard
 import org.nsh07.pomodoro.ui.statsScreen.components.EditStatBottomSheet
 import org.nsh07.pomodoro.ui.statsScreen.components.FocusBreakRatioVisualization
 import org.nsh07.pomodoro.ui.statsScreen.components.FocusBreakdownChart
@@ -117,7 +118,9 @@ fun SharedTransitionScope.LastMonthScreen(
     scrollState: VicoScrollState,
     goal: Long,
     onEditDateFocus: (java.time.LocalDate, Stat?, Long) -> Unit = { _, _, _ -> },
-    quickAddPresets: List<Int> = listOf(15, 25, 60)
+    quickAddPresets: List<Int> = listOf(15, 25, 60),
+    totalFocusMillis: Long = 0L,
+    monochromeTotalCards: Boolean = false
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
@@ -384,6 +387,16 @@ fun SharedTransitionScope.LastMonthScreen(
                         minutesFormat = minutesFormat,
                         hoursMinutesFormat = hoursMinutesFormat,
                         onLongClickDate = { stat -> editingStat = stat }
+                    )
+                }
+                item {
+                    AggregateTotalCard(
+                        title = "Monthly total",
+                        formattedDuration = millisecondsToHoursMinutes(
+                            totalFocusMillis,
+                            hoursMinutesFormat
+                        ),
+                        monochrome = monochromeTotalCards
                     )
                 }
             }

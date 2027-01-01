@@ -37,6 +37,7 @@ data class SettingsState(
     val quickAddPreset1: Int = 15,
     val quickAddPreset2: Int = 25,
     val quickAddPreset3: Int = 60,
+    val monochromeTotalCards: Boolean = false,
     val aodEnabled: Boolean = false,
     val alarmEnabled: Boolean = true,
     val vibrateEnabled: Boolean = true,

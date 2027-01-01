@@ -100,6 +100,7 @@ import org.nsh07.pomodoro.data.Topic
 import org.nsh07.pomodoro.di.AppInfo
 import org.nsh07.pomodoro.ui.Screen
 import org.nsh07.pomodoro.ui.mergePaddingValues
+import org.nsh07.pomodoro.ui.statsScreen.components.AggregateTotalCard
 import org.nsh07.pomodoro.ui.statsScreen.components.EditStatBottomSheet
 import org.nsh07.pomodoro.ui.statsScreen.components.TimeColumnChart
 import org.nsh07.pomodoro.ui.statsScreen.components.TimeLineChart
@@ -164,6 +165,7 @@ fun SharedTransitionScope.StatsMainScreen(
     topicStatsSummaries: List<TopicStatSummary> = emptyList(),
     onOpenTopicCalendar: (TopicStatSummary) -> Unit = {},
     monochromeTopicPills: Boolean = false,
+    monochromeTotalCards: Boolean = false,
     quickAddPresets: List<Int> = listOf(15, 25, 60),
     modifier: Modifier = Modifier,
     appInfo: AppInfo = koinInject(),
@@ -799,39 +801,17 @@ fun SharedTransitionScope.StatsMainScreen(
             }
 
             item {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(cardShape)
-                        .background(listItemColors.containerColor)
-                        .padding(20.dp)
-                ) {
-                    Text(
-                        stringResource(Res.string.lifetime),
-                        style = typography.headlineSmall,
-                    )
-
-                    Row(
-                        verticalAlignment = Alignment.Bottom,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(
-                            remember(allTimeTotalFocus) {
-                                millisecondsToHoursMinutes(
-                                    allTimeTotalFocus ?: 0L,
-                                    hoursMinutesFormat
-                                )
-                            },
-                            style = typography.displaySmall
+                AggregateTotalCard(
+                    title = stringResource(Res.string.lifetime),
+                    formattedDuration = remember(allTimeTotalFocus) {
+                        millisecondsToHoursMinutes(
+                            allTimeTotalFocus ?: 0L,
+                            hoursMinutesFormat
                         )
-                        Text(
-                            stringResource(Res.string.total),
-                            style = typography.titleSmall,
-                            modifier = Modifier.padding(bottom = 5.2.dp)
-                        )
-                    }
-                }
+                    },
+                    subtitle = stringResource(Res.string.total),
+                    monochrome = monochromeTotalCards
+                )
             }
 
             val isOverallView = selectedTopic == null || selectedTopic.id == Topic.DEFAULT_TOPIC_ID
