@@ -27,6 +27,15 @@ class AutoBackupWorker(
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
+        // Prefer the direct SAF linked .csh file (AutoBackupHelper blueprint)
+        if (AutoBackupHelper.isEnabled(applicationContext)) {
+            return if (AutoBackupHelper.syncNow(applicationContext).isSuccess) {
+                Result.success()
+            } else {
+                Result.retry()
+            }
+        }
+
         val prefs = applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val uriStr = prefs.getString(KEY_BACKUP_FOLDER_URI, null) ?: return Result.success()
 

@@ -1,0 +1,30 @@
+# Changelog
+
+## v3.0.2 (2027-01-01)
+- **Backup & Restore:** Fixed manual backup export extension from `.csh` to `.db` so standard `.db` import accepts exported files cleanly.
+- **Auto-Backup (`.csh`):** Implemented `AutoBackupHelper` following the Storage Access Framework blueprint (`ACTION_CREATE_DOCUMENT`, persistable read/write URI permissions, `"wt"` overwrite mode with no duplicates, SQLite header validation on restore).
+- **Remembered Backup Folder:** Added `getSavedBackupFolderUri()` / `performBackupToSavedFolder()` so both manual and auto-backups reuse the chosen folder without prompting every time.
+- **Reset Data Dialog:** Simplified to a clean Material 3 `AlertDialog` with normal default font/color (no red text) that transforms **Reset all** into **Restart app** after clearing data.
+- **Stats Page Cards:** Wired `streakCookieAnimation`, `statsCardOrder`, and `hiddenStatsCards` from `StatsScreen` into `StatsMainScreen`.
+
+## v3.0.1 (2027-01-01)
+- Removed cropping from Weekly, Monthly, and Yearly totals (always fully visible) and removed the **Full total numbers** toggle from Tweaks.
+- Darkened total numbers contrast to match the **Show chart** and **Back** buttons.
+- Added **Streak cookie animation** toggle and **Stats page cards** reorder & hide/unhide section in Tweaks.
+- Hardened manual backup/restore (safe filenames, SQLite validation before overwriting) and `.csh` auto-backup (excludes WorkManager DB, overwrites existing file).
+- About page: removed Instagram link from `CSchron+` header, updated GitHub links to `csehsaan/cschron`, and fixed hardcoded version text to use `BuildKonfig.VERSION_NAME`.
+
+## v3.0.0 (2027-01-01)
+- **Crash fix:** Resolved the `v2.1.2` crash caused by `android:tint="?attr/colorControlNormal"` and `@android:color/white` in `build.xml` under Compose Multiplatform Resources.
+- Defaulted **Full total numbers** to enabled so Weekly, Monthly, and Yearly totals display without cropping.
+- Kept the **Lifetime** card normal and always fully visible.
+- Bumped `versionName` to `3.0.0` (`versionCode` `50`) so About, Updates, and the auto-updater report the correct version.
+
+## v2.1.2 (2027-01-01)
+- Quick Focus widget: removed divider lines and added `+15`, `+25`, and `+30` pill buttons per topic.
+- Topic Tracker widget: removed background cards from each topic category.
+- Added oversized aggregate total duration typography for Weekly, Monthly, and Yearly totals.
+- Added **Full total numbers** toggle and updated Tweaks icon.
+
+## v2.1.1 (2027-01-01)
+- Previous stable release prior to the v3 series.

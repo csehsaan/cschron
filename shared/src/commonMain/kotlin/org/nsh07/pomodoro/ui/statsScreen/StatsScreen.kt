@@ -189,6 +189,9 @@ fun StatsScreenRoot(
                             onOpenTopicCalendar = { summary -> calendarTopicSummary = summary },
                             monochromeTopicPills = monochromeTopicPills,
                             monochromeTotalCards = monochromeTotalCards,
+                            streakCookieAnimation = streakCookieAnimation,
+                            statsCardOrder = statsCardOrder,
+                            hiddenStatsCards = hiddenStatsCards,
                             quickAddPresets = quickAddPresets,
                             modifier = modifier
                         )

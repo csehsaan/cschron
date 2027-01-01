@@ -29,6 +29,22 @@ class AndroidBackupRestoreManager(
     private val context: Context
 ) : BackupRestoreManager {
 
+    fun getSavedBackupFolderUri(): String? =
+        context.getSharedPreferences(BACKUP_PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_BACKUP_FOLDER_URI, null)
+            ?.takeIf { it.isNotBlank() }
+
+    /**
+     * Exports a `.db` backup directly to the previously remembered folder URI
+     * without prompting the user to pick a folder again.
+     * Returns `false` if no folder has been saved yet.
+     */
+    suspend fun performBackupToSavedFolder(): Boolean {
+        val savedUri = getSavedBackupFolderUri() ?: return false
+        performBackup(PlatformFile(savedUri))
+        return true
+    }
+
     override suspend fun performBackup(directory: PlatformFile) {
         withContext(Dispatchers.IO) {
             systemDao.checkpoint(RoomRawQuery("PRAGMA wal_checkpoint(FULL)"))
@@ -50,7 +66,7 @@ class AndroidBackupRestoreManager(
             }
 
             val stamp = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(Date())
-            val fileName = "cschron-backup-$stamp.csh"
+            val fileName = "cschron-backup-$stamp.db"
 
             val documentId = DocumentsContract.getTreeDocumentId(treeUri)
             val parentDocumentUri =
@@ -96,7 +112,7 @@ class AndroidBackupRestoreManager(
                 } ?: throw IllegalStateException("Could not read selected backup file")
 
                 if (!isValidSqliteFile(tempFile)) {
-                    throw IllegalArgumentException("Selected file is not a valid CSchron (.csh) backup")
+                    throw IllegalArgumentException("Selected file is not a valid CSchron (.db) backup")
                 }
 
                 database.close()

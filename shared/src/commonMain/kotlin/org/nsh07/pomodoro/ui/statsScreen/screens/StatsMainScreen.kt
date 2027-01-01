@@ -166,6 +166,9 @@ fun SharedTransitionScope.StatsMainScreen(
     onOpenTopicCalendar: (TopicStatSummary) -> Unit = {},
     monochromeTopicPills: Boolean = false,
     monochromeTotalCards: Boolean = false,
+    streakCookieAnimation: Boolean = true,
+    statsCardOrder: String = "focus,break,streak,this_week,this_month,this_year,lifetime,topic_stats",
+    hiddenStatsCards: String = "",
     quickAddPresets: List<Int> = listOf(15, 25, 60),
     modifier: Modifier = Modifier,
     appInfo: AppInfo = koinInject(),
@@ -173,6 +176,9 @@ fun SharedTransitionScope.StatsMainScreen(
     var showEditFocusSheet by remember { mutableStateOf(false) }
     var showEditBreakSheet by remember { mutableStateOf(false) }
     var topicMenuExpanded by remember { mutableStateOf(false) }
+    val hiddenCards = remember(hiddenStatsCards) {
+        hiddenStatsCards.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+    }
     val headingBounce = remember { Animatable(1f) }
     val coroutineScope = rememberCoroutineScope()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -800,46 +806,48 @@ fun SharedTransitionScope.StatsMainScreen(
                 Spacer(Modifier.height(12.dp))
             }
 
-            item {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(cardShape)
-                        .background(listItemColors.containerColor)
-                        .padding(20.dp)
-                ) {
-                    Text(
-                        text = stringResource(Res.string.lifetime),
-                        style = typography.headlineSmall,
-                        color = colorScheme.onSurface
-                    )
-                    Row(
-                        verticalAlignment = Alignment.Bottom,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+            if ("lifetime" !in hiddenCards) {
+                item {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(cardShape)
+                            .background(listItemColors.containerColor)
+                            .padding(20.dp)
                     ) {
                         Text(
-                            text = remember(allTimeTotalFocus) {
-                                millisecondsToHoursMinutes(
-                                    allTimeTotalFocus ?: 0L,
-                                    hoursMinutesFormat
-                                )
-                            },
-                            style = typography.displaySmall,
-                            color = if (monochromeTotalCards) colorScheme.onSurface else colorScheme.primary
+                            text = stringResource(Res.string.lifetime),
+                            style = typography.headlineSmall,
+                            color = colorScheme.onSurface
                         )
-                        Text(
-                            text = stringResource(Res.string.total),
-                            style = typography.titleSmall,
-                            color = colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(bottom = 5.2.dp)
-                        )
+                        Row(
+                            verticalAlignment = Alignment.Bottom,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = remember(allTimeTotalFocus) {
+                                    millisecondsToHoursMinutes(
+                                        allTimeTotalFocus ?: 0L,
+                                        hoursMinutesFormat
+                                    )
+                                },
+                                style = typography.displaySmall,
+                                color = if (monochromeTotalCards) colorScheme.onSurface else colorScheme.primary
+                            )
+                            Text(
+                                text = stringResource(Res.string.total),
+                                style = typography.titleSmall,
+                                color = colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(bottom = 5.2.dp)
+                            )
+                        }
                     }
                 }
             }
 
             val isOverallView = selectedTopic == null || selectedTopic.id == Topic.DEFAULT_TOPIC_ID
-            if (isOverallView && topicStatsSummaries.isNotEmpty()) {
+            if (isOverallView && topicStatsSummaries.isNotEmpty() && "topic_stats" !in hiddenCards) {
                 item { Spacer(Modifier.height(12.dp)) }
 
                 item {
