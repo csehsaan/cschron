@@ -48,7 +48,7 @@ fun AggregateTotalCard(
     formattedDuration: String,
     subtitle: String = "total",
     monochrome: Boolean = false,
-    showFullNumbers: Boolean = false,
+    showFullNumbers: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val numberColor = if (monochrome) colorScheme.onSurface else colorScheme.primary
