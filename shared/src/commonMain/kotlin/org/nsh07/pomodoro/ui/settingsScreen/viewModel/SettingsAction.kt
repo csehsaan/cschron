@@ -36,6 +36,7 @@ sealed interface SettingsAction {
     data class SaveQuickAddPreset2(val minutes: Int) : SettingsAction
     data class SaveQuickAddPreset3(val minutes: Int) : SettingsAction
     data class SaveMonochromeTotalCards(val enabled: Boolean) : SettingsAction
+    data class SaveShowFullTotalNumbers(val enabled: Boolean) : SettingsAction
     data class SaveAodEnabled(val enabled: Boolean) : SettingsAction
     data class SaveDndEnabled(val enabled: Boolean) : SettingsAction
     data class SaveMediaVolumeForAlarm(val enabled: Boolean) : SettingsAction

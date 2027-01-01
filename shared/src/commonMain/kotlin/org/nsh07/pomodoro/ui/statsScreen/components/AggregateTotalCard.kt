@@ -48,6 +48,7 @@ fun AggregateTotalCard(
     formattedDuration: String,
     subtitle: String = "total",
     monochrome: Boolean = false,
+    showFullNumbers: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val numberColor = if (monochrome) colorScheme.onSurface else colorScheme.primary
@@ -78,20 +79,22 @@ fun AggregateTotalCard(
         contentAlignment = Alignment.BottomCenter,
         modifier = modifier
             .fillMaxWidth()
-            .height(72.dp)
-            .clipToBounds()
+            .then(
+                if (showFullNumbers) Modifier.padding(vertical = 8.dp)
+                else Modifier.height(74.dp).clipToBounds()
+            )
     ) {
         val charCount = formattedDuration.length.coerceAtLeast(1)
         val fontSize = remember(maxWidth, charCount) {
-            val estimated = (maxWidth.value / (charCount * 0.54f))
-            estimated.coerceIn(58f, 112f).sp
+            val estimated = (maxWidth.value / (charCount * 0.56f))
+            estimated.coerceIn(52f, 96f).sp
         }
 
         Box(
             contentAlignment = Alignment.BottomCenter,
             modifier = Modifier
                 .fillMaxWidth()
-                .offset(y = 22.dp)
+                .then(if (showFullNumbers) Modifier else Modifier.offset(y = 6.dp))
         ) {
             Text(
                 text = styledDuration,

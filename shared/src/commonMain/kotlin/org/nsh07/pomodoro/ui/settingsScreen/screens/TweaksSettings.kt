@@ -280,7 +280,7 @@ fun TweaksSettings(
                             )
                         },
                         colors = listItemColors,
-                        shapes = segmentedListItemShapes(0, 4)
+                        shapes = segmentedListItemShapes(0, 5)
                     )
                 }
 
@@ -314,7 +314,7 @@ fun TweaksSettings(
                             )
                         },
                         colors = listItemColors,
-                        shapes = segmentedListItemShapes(1, 4)
+                        shapes = segmentedListItemShapes(1, 5)
                     )
                 }
 
@@ -348,7 +348,7 @@ fun TweaksSettings(
                             )
                         },
                         colors = listItemColors,
-                        shapes = segmentedListItemShapes(2, 4)
+                        shapes = segmentedListItemShapes(2, 5)
                     )
                 }
 
@@ -382,7 +382,41 @@ fun TweaksSettings(
                             )
                         },
                         colors = listItemColors,
-                        shapes = segmentedListItemShapes(3, 4)
+                        shapes = segmentedListItemShapes(3, 5)
+                    )
+                }
+
+                item {
+                    SegmentedListItem(
+                        onClick = {
+                            val next = !settingsState.showFullTotalNumbers
+                            haptic.performToggle(next)
+                            onAction(SettingsAction.SaveShowFullTotalNumbers(next))
+                        },
+                        content = { Text("Full total numbers") },
+                        supportingContent = { Text("Show the complete Weekly, Monthly & Yearly total duration without cropping") },
+                        trailingContent = {
+                            Switch(
+                                checked = settingsState.showFullTotalNumbers,
+                                onCheckedChange = {
+                                    haptic.performToggle(it)
+                                    onAction(SettingsAction.SaveShowFullTotalNumbers(it))
+                                },
+                                thumbContent = {
+                                    Icon(
+                                        painter = painterResource(
+                                            if (settingsState.showFullTotalNumbers) Res.drawable.check
+                                            else Res.drawable.clear
+                                        ),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(SwitchDefaults.IconSize),
+                                    )
+                                },
+                                colors = switchColors
+                            )
+                        },
+                        colors = listItemColors,
+                        shapes = segmentedListItemShapes(4, 5)
                     )
                 }
 

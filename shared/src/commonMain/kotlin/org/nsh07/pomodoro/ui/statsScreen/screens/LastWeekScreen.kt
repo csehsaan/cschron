@@ -113,7 +113,8 @@ fun SharedTransitionScope.LastWeekScreen(
     scrollState: VicoScrollState,
     goal: Long,
     totalFocusMillis: Long = 0L,
-    monochromeTotalCards: Boolean = false
+    monochromeTotalCards: Boolean = false,
+    showFullTotalNumbers: Boolean = false
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
@@ -391,7 +392,8 @@ fun SharedTransitionScope.LastWeekScreen(
                             totalFocusMillis,
                             hoursMinutesFormat
                         ),
-                        monochrome = monochromeTotalCards
+                        monochrome = monochromeTotalCards,
+                        showFullNumbers = showFullTotalNumbers
                     )
                 }
             }

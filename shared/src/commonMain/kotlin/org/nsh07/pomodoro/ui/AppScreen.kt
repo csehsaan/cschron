@@ -384,6 +384,7 @@ fun AppScreen(
                                         focusGoal = settingsState.focusGoal,
                                         monochromeTopicPills = settingsState.monochromeTopicPills,
                                         monochromeTotalCards = settingsState.monochromeTotalCards,
+                                        showFullTotalNumbers = settingsState.showFullTotalNumbers,
                                         quickAddPresets = listOf(
                                             settingsState.quickAddPreset1,
                                             settingsState.quickAddPreset2,

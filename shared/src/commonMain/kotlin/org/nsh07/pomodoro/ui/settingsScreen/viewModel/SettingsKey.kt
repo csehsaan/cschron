@@ -42,5 +42,6 @@ enum class SettingsKey(val key: String) {
     QUICK_ADD_PRESET_1("quick_add_preset_1"),
     QUICK_ADD_PRESET_2("quick_add_preset_2"),
     QUICK_ADD_PRESET_3("quick_add_preset_3"),
-    MONOCHROME_TOTAL_CARDS("monochrome_total_cards")
+    MONOCHROME_TOTAL_CARDS("monochrome_total_cards"),
+    SHOW_FULL_TOTAL_NUMBERS("show_full_total_numbers")
 }

@@ -123,7 +123,8 @@ fun SharedTransitionScope.LastYearScreen(
     scrollState: VicoScrollState,
     goal: Long,
     totalFocusMillis: Long = 0L,
-    monochromeTotalCards: Boolean = false
+    monochromeTotalCards: Boolean = false,
+    showFullTotalNumbers: Boolean = false
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
@@ -433,6 +434,7 @@ fun SharedTransitionScope.LastYearScreen(
                             hoursMinutesFormat
                         ),
                         monochrome = monochromeTotalCards,
+                        showFullNumbers = showFullTotalNumbers,
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )
                 }

@@ -801,17 +801,41 @@ fun SharedTransitionScope.StatsMainScreen(
             }
 
             item {
-                AggregateTotalCard(
-                    title = stringResource(Res.string.lifetime),
-                    formattedDuration = remember(allTimeTotalFocus) {
-                        millisecondsToHoursMinutes(
-                            allTimeTotalFocus ?: 0L,
-                            hoursMinutesFormat
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(cardShape)
+                        .background(listItemColors.containerColor)
+                        .padding(20.dp)
+                ) {
+                    Text(
+                        text = stringResource(Res.string.lifetime),
+                        style = typography.headlineSmall,
+                        color = colorScheme.onSurface
+                    )
+                    Row(
+                        verticalAlignment = Alignment.Bottom,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = remember(allTimeTotalFocus) {
+                                millisecondsToHoursMinutes(
+                                    allTimeTotalFocus ?: 0L,
+                                    hoursMinutesFormat
+                                )
+                            },
+                            style = typography.displaySmall,
+                            color = if (monochromeTotalCards) colorScheme.onSurface else colorScheme.primary
                         )
-                    },
-                    subtitle = stringResource(Res.string.total),
-                    monochrome = monochromeTotalCards
-                )
+                        Text(
+                            text = stringResource(Res.string.total),
+                            style = typography.titleSmall,
+                            color = colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(bottom = 5.2.dp)
+                        )
+                    }
+                }
             }
 
             val isOverallView = selectedTopic == null || selectedTopic.id == Topic.DEFAULT_TOPIC_ID

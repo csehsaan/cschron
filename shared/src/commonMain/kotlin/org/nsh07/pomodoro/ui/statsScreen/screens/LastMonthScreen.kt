@@ -120,7 +120,8 @@ fun SharedTransitionScope.LastMonthScreen(
     onEditDateFocus: (java.time.LocalDate, Stat?, Long) -> Unit = { _, _, _ -> },
     quickAddPresets: List<Int> = listOf(15, 25, 60),
     totalFocusMillis: Long = 0L,
-    monochromeTotalCards: Boolean = false
+    monochromeTotalCards: Boolean = false,
+    showFullTotalNumbers: Boolean = false
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
@@ -396,7 +397,8 @@ fun SharedTransitionScope.LastMonthScreen(
                             totalFocusMillis,
                             hoursMinutesFormat
                         ),
-                        monochrome = monochromeTotalCards
+                        monochrome = monochromeTotalCards,
+                        showFullNumbers = showFullTotalNumbers
                     )
                 }
             }

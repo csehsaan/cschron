@@ -176,6 +176,12 @@ class StateRepository(
                     "monochrome_total_cards",
                     defaults.monochromeTotalCards
                 )
+        val showFullTotalNumbers =
+            preferenceRepository.getBooleanPreference("show_full_total_numbers")
+                ?: preferenceRepository.saveBooleanPreference(
+                    "show_full_total_numbers",
+                    defaults.showFullTotalNumbers
+                )
         val aodEnabled = preferenceRepository.getBooleanPreference("aod_enabled")
             ?: preferenceRepository.saveBooleanPreference("aod_enabled", defaults.aodEnabled)
         val alarmEnabled = preferenceRepository.getBooleanPreference("alarm_enabled")
@@ -243,6 +249,7 @@ class StateRepository(
                 quickAddPreset2 = quickAddPreset2,
                 quickAddPreset3 = quickAddPreset3,
                 monochromeTotalCards = monochromeTotalCards,
+                showFullTotalNumbers = showFullTotalNumbers,
                 aodEnabled = aodEnabled,
                 alarmEnabled = alarmEnabled,
                 vibrateEnabled = vibrateEnabled,

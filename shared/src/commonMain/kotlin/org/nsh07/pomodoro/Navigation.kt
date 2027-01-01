@@ -36,6 +36,7 @@ import tomato.shared.generated.resources.theme
 import tomato.shared.generated.resources.timer
 import tomato.shared.generated.resources.timer_filled
 import tomato.shared.generated.resources.topics
+import tomato.shared.generated.resources.build
 import tomato.shared.generated.resources.tweaks
 import tomato.shared.generated.resources.vibrate
 
@@ -65,7 +66,7 @@ val settingsScreens = listOf(
     ),
     SettingsNavItem(
         Screen.Settings.Tweaks,
-        Res.drawable.palette,
+        Res.drawable.build,
         Res.string.tweaks,
         null
     ),

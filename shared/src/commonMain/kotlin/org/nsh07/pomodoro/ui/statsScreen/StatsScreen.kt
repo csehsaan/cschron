@@ -83,6 +83,7 @@ fun StatsScreenRoot(
     modifier: Modifier = Modifier,
     monochromeTopicPills: Boolean = false,
     monochromeTotalCards: Boolean = false,
+    showFullTotalNumbers: Boolean = false,
     quickAddPresets: List<Int> = listOf(15, 25, 60),
     viewModel: StatsViewModel = koinViewModel()
 ) {
@@ -201,6 +202,7 @@ fun StatsScreenRoot(
                             goal = focusGoal,
                             totalFocusMillis = lastWeekTotalFocus,
                             monochromeTotalCards = monochromeTotalCards,
+                            showFullTotalNumbers = showFullTotalNumbers,
                             contentPadding = contentPadding,
                             focusBreakdownValues = lastWeekFocusBreakdownValues,
                             focusHistoryValues = lastWeekFocusHistoryValues,
@@ -246,6 +248,7 @@ fun StatsScreenRoot(
                             quickAddPresets = quickAddPresets,
                             totalFocusMillis = lastMonthTotalFocus,
                             monochromeTotalCards = monochromeTotalCards
+                            , showFullTotalNumbers = showFullTotalNumbers
                         )
                     }
 
@@ -260,6 +263,7 @@ fun StatsScreenRoot(
                             goal = focusGoal,
                             totalFocusMillis = lastYearTotalFocus,
                             monochromeTotalCards = monochromeTotalCards,
+                            showFullTotalNumbers = showFullTotalNumbers,
                             contentPadding = contentPadding,
                             focusBreakdownValues = lastYearFocusBreakdownValues,
                             focusHeatmapData = lastYearFocusHeatmapData,
