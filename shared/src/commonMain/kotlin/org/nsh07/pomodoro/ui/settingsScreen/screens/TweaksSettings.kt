@@ -389,23 +389,23 @@ fun TweaksSettings(
                 item {
                     SegmentedListItem(
                         onClick = {
-                            val next = !settingsState.showFullTotalNumbers
+                            val next = !settingsState.streakCookieAnimation
                             haptic.performToggle(next)
-                            onAction(SettingsAction.SaveShowFullTotalNumbers(next))
+                            onAction(SettingsAction.SaveStreakCookieAnimation(next))
                         },
-                        content = { Text("Full total numbers") },
-                        supportingContent = { Text("Show the complete Weekly, Monthly & Yearly total duration without cropping") },
+                        content = { Text("Streak cookie animation") },
+                        supportingContent = { Text("Animate the rotating cookie badge on the Streak card") },
                         trailingContent = {
                             Switch(
-                                checked = settingsState.showFullTotalNumbers,
+                                checked = settingsState.streakCookieAnimation,
                                 onCheckedChange = {
                                     haptic.performToggle(it)
-                                    onAction(SettingsAction.SaveShowFullTotalNumbers(it))
+                                    onAction(SettingsAction.SaveStreakCookieAnimation(it))
                                 },
                                 thumbContent = {
                                     Icon(
                                         painter = painterResource(
-                                            if (settingsState.showFullTotalNumbers) Res.drawable.check
+                                            if (settingsState.streakCookieAnimation) Res.drawable.check
                                             else Res.drawable.clear
                                         ),
                                         contentDescription = null,
@@ -418,6 +418,120 @@ fun TweaksSettings(
                         colors = listItemColors,
                         shapes = segmentedListItemShapes(4, 5)
                     )
+                }
+
+                item { Spacer(Modifier.height(14.dp)) }
+
+                item {
+                    val cardLabels = remember {
+                        mapOf(
+                            "focus" to "Focus",
+                            "break" to "Break",
+                            "streak" to "Streak",
+                            "this_week" to "This week",
+                            "this_month" to "This month",
+                            "this_year" to "This year",
+                            "lifetime" to "Lifetime",
+                            "topic_stats" to "Topic stats"
+                        )
+                    }
+                    val allKeys = remember { cardLabels.keys.toList() }
+                    val currentOrder = remember(settingsState.statsCardOrder) {
+                        val parsed = settingsState.statsCardOrder
+                            .split(",")
+                            .map { it.trim() }
+                            .filter { it in cardLabels }
+                            .distinct()
+                        parsed + allKeys.filterNot { it in parsed }
+                    }
+                    val hiddenSet = remember(settingsState.hiddenStatsCards) {
+                        settingsState.hiddenStatsCards
+                            .split(",")
+                            .map { it.trim() }
+                            .filter { it in cardLabels }
+                            .toSet()
+                    }
+
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(shapes.extraLarge)
+                            .background(listItemColors.containerColor)
+                            .padding(16.dp)
+                    ) {
+                        Text(
+                            text = "Stats page cards",
+                            style = typography.titleMedium,
+                            color = colorScheme.onSurface
+                        )
+                        Text(
+                            text = "Reorder or hide cards shown on the Stats page",
+                            style = typography.bodySmall,
+                            color = colorScheme.onSurfaceVariant
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        currentOrder.forEachIndexed { index, key ->
+                            val isVisible = key !in hiddenSet
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(shapes.largeIncreased)
+                                    .background(colorScheme.surfaceContainerHighest)
+                                    .padding(horizontal = 12.dp, vertical = 6.dp)
+                            ) {
+                                Text(
+                                    text = cardLabels[key] ?: key,
+                                    style = typography.bodyLarge,
+                                    color = if (isVisible) colorScheme.onSurface
+                                    else colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                                    modifier = Modifier.weight(1f)
+                                )
+                                FilledTonalIconButton(
+                                    onClick = {
+                                        if (index > 0) {
+                                            val updated = currentOrder.toMutableList()
+                                            val tmp = updated[index - 1]
+                                            updated[index - 1] = updated[index]
+                                            updated[index] = tmp
+                                            onAction(SettingsAction.SaveStatsCardOrder(updated.joinToString(",")))
+                                        }
+                                    },
+                                    enabled = index > 0,
+                                    modifier = Modifier.size(32.dp)
+                                ) {
+                                    Text("▲", fontSize = 11.sp)
+                                }
+                                FilledTonalIconButton(
+                                    onClick = {
+                                        if (index < currentOrder.lastIndex) {
+                                            val updated = currentOrder.toMutableList()
+                                            val tmp = updated[index + 1]
+                                            updated[index + 1] = updated[index]
+                                            updated[index] = tmp
+                                            onAction(SettingsAction.SaveStatsCardOrder(updated.joinToString(",")))
+                                        }
+                                    },
+                                    enabled = index < currentOrder.lastIndex,
+                                    modifier = Modifier.size(32.dp)
+                                ) {
+                                    Text("▼", fontSize = 11.sp)
+                                }
+                                Switch(
+                                    checked = isVisible,
+                                    onCheckedChange = { show ->
+                                        haptic.performToggle(show)
+                                        val nextHidden = hiddenSet.toMutableSet()
+                                        if (show) nextHidden.remove(key) else nextHidden.add(key)
+                                        onAction(SettingsAction.SaveHiddenStatsCards(nextHidden.joinToString(",")))
+                                    },
+                                    colors = switchColors
+                                )
+                            }
+                        }
+                    }
                 }
 
                 item { Spacer(Modifier.height(16.dp)) }

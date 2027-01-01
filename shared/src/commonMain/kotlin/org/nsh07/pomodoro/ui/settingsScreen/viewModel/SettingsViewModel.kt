@@ -196,9 +196,17 @@ class SettingsViewModel(
                 SettingsKey.MONOCHROME_TOTAL_CARDS,
                 action.enabled
             )
-            is SettingsAction.SaveShowFullTotalNumbers -> saveSetting(
-                SettingsKey.SHOW_FULL_TOTAL_NUMBERS,
+            is SettingsAction.SaveStreakCookieAnimation -> saveSetting(
+                SettingsKey.STREAK_COOKIE_ANIMATION,
                 action.enabled
+            )
+            is SettingsAction.SaveStatsCardOrder -> saveSetting(
+                SettingsKey.STATS_CARD_ORDER,
+                action.order
+            )
+            is SettingsAction.SaveHiddenStatsCards -> saveSetting(
+                SettingsKey.HIDDEN_STATS_CARDS,
+                action.hidden
             )
             is SettingsAction.SaveAodEnabled -> saveSetting(SettingsKey.AOD_ENABLED, action.enabled)
 
@@ -407,6 +415,8 @@ class SettingsViewModel(
                     SettingsKey.ALARM_SOUND -> currentState.copy(alarmSoundUri = value)
                     SettingsKey.THEME -> currentState.copy(theme = value)
                     SettingsKey.DEFAULT_START_TAB -> currentState.copy(defaultStartTab = value)
+                    SettingsKey.STATS_CARD_ORDER -> currentState.copy(statsCardOrder = value)
+                    SettingsKey.HIDDEN_STATS_CARDS -> currentState.copy(hiddenStatsCards = value)
                     else -> currentState
                 }
             }
@@ -427,7 +437,7 @@ class SettingsViewModel(
                     SettingsKey.MONOCHROME_TOPIC_PILLS -> currentState.copy(monochromeTopicPills = value)
                     SettingsKey.IMMERSIVE_MODE -> currentState.copy(immersiveMode = value)
                     SettingsKey.MONOCHROME_TOTAL_CARDS -> currentState.copy(monochromeTotalCards = value)
-                    SettingsKey.SHOW_FULL_TOTAL_NUMBERS -> currentState.copy(showFullTotalNumbers = value)
+                    SettingsKey.STREAK_COOKIE_ANIMATION -> currentState.copy(streakCookieAnimation = value)
                     SettingsKey.AOD_ENABLED -> currentState.copy(aodEnabled = value)
                     SettingsKey.MEDIA_VOLUME_FOR_ALARM -> currentState.copy(mediaVolumeForAlarm = value)
                     SettingsKey.SINGLE_PROGRESS_BAR -> currentState.copy(singleProgressBar = value)

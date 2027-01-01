@@ -95,7 +95,8 @@ fun SettingsMainScreen(
     if (settingsState.isShowingEraseDataDialog) {
         ResetDataDialog(
             resetData = { onAction(SettingsAction.EraseData) },
-            onDismiss = { onAction(SettingsAction.CancelEraseData) }
+            onDismiss = { onAction(SettingsAction.CancelEraseData) },
+            onBackup = { onNavigate(Screen.Settings.Backup) }
         )
     }
 

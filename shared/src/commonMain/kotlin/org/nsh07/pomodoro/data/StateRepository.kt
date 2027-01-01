@@ -176,11 +176,23 @@ class StateRepository(
                     "monochrome_total_cards",
                     defaults.monochromeTotalCards
                 )
-        val showFullTotalNumbers =
-            preferenceRepository.getBooleanPreference("show_full_total_numbers")
+        val streakCookieAnimation =
+            preferenceRepository.getBooleanPreference("streak_cookie_animation")
                 ?: preferenceRepository.saveBooleanPreference(
-                    "show_full_total_numbers",
-                    defaults.showFullTotalNumbers
+                    "streak_cookie_animation",
+                    defaults.streakCookieAnimation
+                )
+        val statsCardOrder =
+            preferenceRepository.getStringPreference("stats_card_order")
+                ?: preferenceRepository.saveStringPreference(
+                    "stats_card_order",
+                    defaults.statsCardOrder
+                )
+        val hiddenStatsCards =
+            preferenceRepository.getStringPreference("hidden_stats_cards")
+                ?: preferenceRepository.saveStringPreference(
+                    "hidden_stats_cards",
+                    defaults.hiddenStatsCards
                 )
         val aodEnabled = preferenceRepository.getBooleanPreference("aod_enabled")
             ?: preferenceRepository.saveBooleanPreference("aod_enabled", defaults.aodEnabled)
@@ -249,7 +261,9 @@ class StateRepository(
                 quickAddPreset2 = quickAddPreset2,
                 quickAddPreset3 = quickAddPreset3,
                 monochromeTotalCards = monochromeTotalCards,
-                showFullTotalNumbers = showFullTotalNumbers,
+                streakCookieAnimation = streakCookieAnimation,
+                statsCardOrder = statsCardOrder,
+                hiddenStatsCards = hiddenStatsCards,
                 aodEnabled = aodEnabled,
                 alarmEnabled = alarmEnabled,
                 vibrateEnabled = vibrateEnabled,

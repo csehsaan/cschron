@@ -1,18 +1,7 @@
 /*
- * Copyright (c) 2026 Nishant Mishra
+ * Copyright (c) 2026 Nishant Mishra / Modified for CSchron by EHSAAN ULLAH
  *
- * This file is part of Tomato - a minimalist pomodoro timer for Android.
- *
- * Tomato is free software: you can redistribute it and/or modify it under the terms of the GNU
- * General Public License as published by the Free Software Foundation, either version 3 of the
- * License, or (at your option) any later version.
- *
- * Tomato is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
- * the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
- * Public License for more details.
- *
- * You should have received a copy of the GNU General Public License along with Tomato.
- * If not, see <https://www.gnu.org/licenses/>.
+ * This file is part of CSchron - a minimalist pomodoro timer for Android.
  */
 
 package org.nsh07.pomodoro.data
@@ -30,19 +19,25 @@ import org.nsh07.pomodoro.BuildKonfig
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
-import kotlin.time.Clock
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class AndroidBackupRestoreManager(
     private val database: AppDatabase,
     private val systemDao: SystemDao,
     private val context: Context
 ) : BackupRestoreManager {
+
     override suspend fun performBackup(directory: PlatformFile) {
         withContext(Dispatchers.IO) {
-            systemDao.checkpoint(RoomRawQuery("PRAGMA wal_checkpoint(full)"))
+            systemDao.checkpoint(RoomRawQuery("PRAGMA wal_checkpoint(FULL)"))
 
             val dbName = BuildKonfig.DATABASE_NAME
             val dbFile = context.getDatabasePath(dbName)
+            if (!dbFile.exists()) {
+                throw IllegalStateException("Database file not found: $dbName")
+            }
 
             val treeUri = directory.path.toUri()
             try {
@@ -50,12 +45,12 @@ class AndroidBackupRestoreManager(
                     treeUri,
                     Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
                 )
-            } catch (_: Exception) { }
+            } catch (_: Exception) {
+                // Provider may already hold permission or not support persistable grants
+            }
 
-            context.getSharedPreferences(BACKUP_PREFS_NAME, Context.MODE_PRIVATE)
-                .edit()
-                .putString(KEY_BACKUP_FOLDER_URI, treeUri.toString())
-                .apply()
+            val stamp = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(Date())
+            val fileName = "cschron-backup-$stamp.csh"
 
             val documentId = DocumentsContract.getTreeDocumentId(treeUri)
             val parentDocumentUri =
@@ -64,39 +59,70 @@ class AndroidBackupRestoreManager(
             val fileUri = DocumentsContract.createDocument(
                 context.contentResolver,
                 parentDocumentUri,
-                "application/octet-stream", // MIME type
-                "cschron-backup-${Clock.System.now()}.csh"
-            )
+                "application/octet-stream",
+                fileName
+            ) ?: throw IllegalStateException("Could not create backup file in selected folder")
 
-            fileUri?.let {
-                context.contentResolver.openOutputStream(it)?.use { output ->
-                    FileInputStream(dbFile).use { input ->
-                        input.copyTo(output)
-                    }
+            context.contentResolver.openOutputStream(fileUri, "w")?.use { output ->
+                FileInputStream(dbFile).use { input ->
+                    input.copyTo(output)
                 }
-            }
+            } ?: throw IllegalStateException("Could not open backup output stream")
+
+            val displayStamp = SimpleDateFormat("MMM d, yyyy • h:mm a", Locale.getDefault()).format(Date())
+            context.getSharedPreferences(BACKUP_PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putString(KEY_BACKUP_FOLDER_URI, treeUri.toString())
+                .putString(KEY_LAST_SYNC, displayStamp)
+                .apply()
         }
     }
 
     override suspend fun performRestore(file: PlatformFile?) {
         if (file == null) return
         withContext(Dispatchers.IO) {
-            database.close()
-
             val dbName = BuildKonfig.DATABASE_NAME
             val dbFile = context.getDatabasePath(dbName)
+            val parentDir = dbFile.parentFile
+            if (parentDir != null && !parentDir.exists()) parentDir.mkdirs()
 
-            if (!dbFile.parentFile!!.exists()) dbFile.parentFile!!.mkdirs()
+            // Stage restore into a temp file first so a corrupt/invalid file never destroys user data
+            val tempFile = File(context.cacheDir, "cschron_restore_temp.db")
+            try {
+                context.contentResolver.openInputStream(file.path.toUri())?.use { input ->
+                    FileOutputStream(tempFile).use { output ->
+                        input.copyTo(output)
+                    }
+                } ?: throw IllegalStateException("Could not read selected backup file")
 
-            File("${dbFile.path}-wal").delete()
-            File("${dbFile.path}-shm").delete()
-
-            context.contentResolver.openInputStream(file.path.toUri())?.use { input ->
-                FileOutputStream(dbFile).use { output ->
-                    input.copyTo(output)
+                if (!isValidSqliteFile(tempFile)) {
+                    throw IllegalArgumentException("Selected file is not a valid CSchron (.csh) backup")
                 }
+
+                database.close()
+
+                File("${dbFile.path}-wal").delete()
+                File("${dbFile.path}-shm").delete()
+                File("${dbFile.path}-journal").delete()
+
+                FileInputStream(tempFile).use { input ->
+                    FileOutputStream(dbFile).use { output ->
+                        input.copyTo(output)
+                    }
+                }
+            } finally {
+                tempFile.delete()
             }
         }
+    }
+
+    private fun isValidSqliteFile(file: File): Boolean {
+        if (!file.exists() || file.length() < 16L) return false
+        val header = ByteArray(16)
+        FileInputStream(file).use { input ->
+            if (input.read(header) != 16) return false
+        }
+        return header.contentEquals(SQLITE_MAGIC)
     }
 
     override fun restartApp() {
@@ -114,5 +140,7 @@ class AndroidBackupRestoreManager(
     companion object {
         private const val BACKUP_PREFS_NAME = "cschron_backup_prefs"
         private const val KEY_BACKUP_FOLDER_URI = "backup_folder_uri"
+        private const val KEY_LAST_SYNC = "last_backup_timestamp"
+        private val SQLITE_MAGIC = "SQLite format 3\u0000".toByteArray(Charsets.US_ASCII)
     }
 }

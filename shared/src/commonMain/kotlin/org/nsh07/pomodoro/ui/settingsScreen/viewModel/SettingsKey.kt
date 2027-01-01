@@ -43,5 +43,7 @@ enum class SettingsKey(val key: String) {
     QUICK_ADD_PRESET_2("quick_add_preset_2"),
     QUICK_ADD_PRESET_3("quick_add_preset_3"),
     MONOCHROME_TOTAL_CARDS("monochrome_total_cards"),
-    SHOW_FULL_TOTAL_NUMBERS("show_full_total_numbers")
+    STREAK_COOKIE_ANIMATION("streak_cookie_animation"),
+    STATS_CARD_ORDER("stats_card_order"),
+    HIDDEN_STATS_CARDS("hidden_stats_cards")
 }

@@ -38,7 +38,9 @@ data class SettingsState(
     val quickAddPreset2: Int = 25,
     val quickAddPreset3: Int = 60,
     val monochromeTotalCards: Boolean = false,
-    val showFullTotalNumbers: Boolean = true,
+    val streakCookieAnimation: Boolean = true,
+    val statsCardOrder: String = DEFAULT_STATS_CARD_ORDER,
+    val hiddenStatsCards: String = "",
     val aodEnabled: Boolean = false,
     val alarmEnabled: Boolean = true,
     val vibrateEnabled: Boolean = true,
@@ -56,3 +58,6 @@ data class SettingsState(
 
     val customWindowDecor: Boolean = currentOS != OS.WINDOWS,
 )
+
+const val DEFAULT_STATS_CARD_ORDER =
+    "focus,break,streak,this_week,this_month,this_year,lifetime,topic_stats"

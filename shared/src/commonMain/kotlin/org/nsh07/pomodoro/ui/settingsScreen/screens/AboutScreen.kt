@@ -121,7 +121,7 @@ fun AboutScreen(
 
     val socialLinks = remember {
         listOf(
-            SocialLink(Res.drawable.github, "https://github.com/csehsaan/ehsaanplay"),
+            SocialLink(Res.drawable.github, "https://github.com/csehsaan/cschron"),
             SocialLink(Res.drawable.x, "https://x.com/csehsaan"),
             SocialLink(Res.drawable.globe, "https://csehsaanstudio.pages.dev/#support"),
             SocialLink(Res.drawable.email, "https://youtube.com/@csehsaan")
@@ -211,7 +211,7 @@ fun AboutScreen(
                                     fontFamily = typography.bodyLarge.fontFamily
                                 )
                                 Text(
-                                    text = "v2.1.1 (${BuildKonfig.VERSION_CODE})",
+                                    text = "v${BuildKonfig.VERSION_NAME} (${BuildKonfig.VERSION_CODE})",
                                     style = typography.labelLarge,
                                     color = colorScheme.primary
                                 )
@@ -219,20 +219,7 @@ fun AboutScreen(
                             Spacer(Modifier.weight(1f))
                             Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                                 FilledTonalIconButton(
-                                    onClick = {
-                                        uriHandler.openUri("https://instagram.com/csehsaan")
-                                    },
-                                    shapes = IconButtonDefaults.shapes()
-                                ) {
-                                    Icon(
-                                        painterResource(Res.drawable.globe),
-                                        contentDescription = "Instagram",
-                                        modifier = Modifier.size(24.dp)
-                                    )
-                                }
-
-                                FilledTonalIconButton(
-                                    onClick = { uriHandler.openUri("https://github.com/csehsaan/ehsaanplay") },
+                                    onClick = { uriHandler.openUri("https://github.com/csehsaan/cschron") },
                                     shapes = IconButtonDefaults.shapes()
                                 ) {
                                     Icon(
