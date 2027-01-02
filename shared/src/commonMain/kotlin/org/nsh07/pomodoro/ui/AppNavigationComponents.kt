@@ -288,6 +288,7 @@ internal fun AppFloatingNavigationBar(
         }
     }
 }
+}
 
 @Preview(
     name = "Navigation Rail Medium Collapsed",
