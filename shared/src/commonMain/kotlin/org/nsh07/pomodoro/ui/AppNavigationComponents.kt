@@ -108,11 +108,12 @@ internal fun AppNavigationRail(
     selectedRoute: Screen?,
     onSelectItem: (NavItem) -> Unit,
     windowInsets: WindowInsets,
+    onQuickAddClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val scope = rememberCoroutineScope()
     val motionScheme = motionScheme
-    val railExpanded = railState.targetValue == WideNavigationRailValue.Expanded
+    val railExpanded = false
     val isHome = selectedRoute == Screen.Timer
     val defaultColors = WideNavigationRailDefaults.colors()
     val containerColor by animateColorAsState(
@@ -121,20 +122,21 @@ internal fun AppNavigationRail(
     )
 
     val headerContent: @Composable () -> Unit = {
-        IconButton(
-            onClick = {
-                scope.launch {
-                    if (railExpanded) railState.collapse()
-                    else railState.expand()
-                }
-            },
-            modifier = Modifier.padding(start = 24.dp)
+        FilledIconButton(
+            onClick = onQuickAddClick,
+            shape = CircleShape,
+            colors = IconButtonDefaults.filledIconButtonColors(
+                containerColor = colorScheme.tertiary,
+                contentColor = colorScheme.onTertiary
+            ),
+            modifier = Modifier
+                .padding(start = 18.dp)
+                .size(46.dp)
         ) {
-            Icon(
-                painterResource(
-                    if (railExpanded) Res.drawable.menu_open else Res.drawable.menu
-                ),
-                contentDescription = null
+            Text(
+                text = "+",
+                fontSize = 24.sp,
+                lineHeight = 24.sp
             )
         }
     }

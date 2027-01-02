@@ -157,8 +157,17 @@ fun UpdatesScreen(
     val releaseNotes = remember {
         listOf(
             ReleaseNote(
-                version = "v3.0.5",
+                version = "v3.0.6",
                 date = "Latest",
+                notes = listOf(
+                    "Fixed Morn / Aftn / Eve / Night time-bracket pills in the (+) add-on sheet to write directly to the selected quarter (Q2, Q3, Q4, Q1)",
+                    "Replaced the tablet/landscape sidebar collapse/expand menu button with the tertiary circular (+) quick-add button and kept the sidebar always collapsed",
+                    "Synced the tablet/landscape sidebar color dynamically with the active page/topic theme"
+                )
+            ),
+            ReleaseNote(
+                version = "v3.0.5",
+                date = "Previous",
                 notes = listOf(
                     "Synced floating (+) add-on button with the active topic stats page (and Overall when on Overall)",
                     "Added 4 compact time-bracket pills (Morn, Aftn, Eve, Night) inside the add-on focus sheet, auto-selecting the current quarter",

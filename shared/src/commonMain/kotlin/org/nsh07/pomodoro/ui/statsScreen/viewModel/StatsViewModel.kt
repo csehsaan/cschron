@@ -574,12 +574,31 @@ class StatsViewModel(
         return q
     }
 
-    fun addTodayFocusTime(deltaMillis: Long) {
+    fun addTodayFocusTime(deltaMillis: Long, targetQuarter: Int? = null) {
         if (deltaMillis <= 0L) return
         viewModelScope.launch(Dispatchers.IO) {
             val validTopicId = _selectedTopic.value?.id?.takeIf { it > 0L }
                 ?: Topic.DEFAULT_TOPIC_ID
-            statRepository.addFocusTime(topicId = validTopicId, focusTime = deltaMillis)
+            if (targetQuarter in 1..4) {
+                val current = todayStat.value
+                val q1 = (current?.focusTimeQ1 ?: 0L) + if (targetQuarter == 1) deltaMillis else 0L
+                val q2 = (current?.focusTimeQ2 ?: 0L) + if (targetQuarter == 2) deltaMillis else 0L
+                val q3 = (current?.focusTimeQ3 ?: 0L) + if (targetQuarter == 3) deltaMillis else 0L
+                val q4 = (current?.focusTimeQ4 ?: 0L) + if (targetQuarter == 4) deltaMillis else 0L
+                statRepository.replaceStat(
+                    Stat(
+                        date = LocalDate.now(),
+                        topicId = validTopicId,
+                        focusTimeQ1 = q1,
+                        focusTimeQ2 = q2,
+                        focusTimeQ3 = q3,
+                        focusTimeQ4 = q4,
+                        breakTime = current?.breakTime ?: 0L
+                    )
+                )
+            } else {
+                statRepository.addFocusTime(topicId = validTopicId, focusTime = deltaMillis)
+            }
         }
     }
 

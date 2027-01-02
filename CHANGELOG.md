@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.0.6 (2027-01-02)
+- **Time-Bracket Fix:** Fixed `Morn` (`Q2`), `Aftn` (`Q3`), `Eve` (`Q4`), and `Night` (`Q1`) pills in the floating `+` add-on sheet by wiring `onQuarterSelected` in `AppScreen.kt` and adding `targetQuarter` support to `StatsViewModel.addTodayFocusTime`.
+- **Tablet / Landscape Sidebar:** Replaced the 3-line collapse/expand button in `AppNavigationRail` with the tertiary circular `+` quick-add button and kept the sidebar always collapsed.
+- **Dynamic Sidebar Theme:** Wrapped `AppNavigationRail` in `SeededTheme(seedColor = currentTopic.color)` so it matches the active page/topic color.
+
 ## v3.0.5 (2027-01-02)
 - **Active Topic Sync (`+` button):** Added `StatsViewModel.addTodayFocusTime(deltaMillis)` and wired it to the floating `+` button so added minutes go directly into the active topic (or Overall when on Overall) and update live via Room.
 - **4 Time-Bracket Pills:** Added compact **`Morn` · `Aftn` · `Eve` · `Night`** (`Q2`, `Q3`, `Q4`, `Q1`) selector pills in `EditStatBottomSheet` (shown only on the floating `+` add-on sheet, no conflict with pencil edit sheets).

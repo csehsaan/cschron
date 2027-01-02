@@ -256,13 +256,16 @@ fun AppScreen(
                 exit = shrinkHorizontally(motionScheme.slowSpatialSpec()) +
                         fadeOut(motionScheme.defaultEffectsSpec())
             ) {
-                AppNavigationRail(
-                    railState = railState,
-                    mainScreens = mainScreens,
-                    selectedRoute = currentRoute,
-                    onSelectItem = onSelectNavItem,
-                    windowInsets = railWindowInsets
-                )
+                SeededTheme(seedColor = currentTopic.color) {
+                    AppNavigationRail(
+                        railState = railState,
+                        mainScreens = mainScreens,
+                        selectedRoute = currentRoute,
+                        onSelectItem = onSelectNavItem,
+                        windowInsets = railWindowInsets,
+                        onQuickAddClick = { showQuickAddSheet = true }
+                    )
+                }
             }
 
             CompositionLocalProvider(
@@ -417,6 +420,16 @@ fun AppScreen(
         if (showQuickAddSheet) {
             val statsViewModel: org.nsh07.pomodoro.ui.statsScreen.viewModel.StatsViewModel =
                 org.koin.compose.viewmodel.koinViewModel()
+            var selectedQuarter by remember {
+                mutableStateOf(
+                    when (java.time.LocalTime.now().hour) {
+                        in 0..5 -> 1   // Night (Q1)
+                        in 6..11 -> 2  // Morn  (Q2)
+                        in 12..17 -> 3 // Aftn  (Q3)
+                        else -> 4      // Eve   (Q4)
+                    }
+                )
+            }
             SeededTheme(seedColor = currentTopic.color) {
                 EditStatBottomSheet(
                     title = "Add focus time",
@@ -428,9 +441,10 @@ fun AppScreen(
                         settingsState.quickAddPreset3
                     ),
                     showQuarterSelector = true,
+                    onQuarterSelected = { selectedQuarter = it },
                     onDismiss = { showQuickAddSheet = false },
                     onSave = { addedMillis ->
-                        statsViewModel.addTodayFocusTime(addedMillis)
+                        statsViewModel.addTodayFocusTime(addedMillis, selectedQuarter)
                         showQuickAddSheet = false
                     }
                 )
