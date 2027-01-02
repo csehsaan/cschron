@@ -414,11 +414,12 @@ fun AboutScreen(
                 item { Spacer(Modifier.height(16.dp)) }
 
                 item {
-                    Box(
-                        contentAlignment = Alignment.Center,
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 8.dp)
+                            .padding(vertical = 10.dp, horizontal = 12.dp)
                     ) {
                         Text(
                             text = buildAnnotatedString {
@@ -436,11 +437,18 @@ fun AboutScreen(
                                 ) {
                                     append("nsh07")
                                 }
-                                append(", modified and improved by EHSAAN ULLAH")
                             },
-                            style = typography.labelSmall,
+                            style = typography.labelMedium,
                             fontFamily = LocalAppFonts.current.topBarTitle,
-                            color = colorScheme.primary
+                            color = colorScheme.onSurfaceVariant,
+                            maxLines = 1
+                        )
+                        Text(
+                            text = "modified and improved by EHSAAN\u00A0ULLAH",
+                            style = typography.labelMedium,
+                            fontFamily = LocalAppFonts.current.topBarTitle,
+                            color = colorScheme.primary,
+                            maxLines = 1
                         )
                     }
                 }
