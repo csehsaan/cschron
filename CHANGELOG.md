@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.0.5 (2027-01-02)
+- **Active Topic Sync (`+` button):** Added `StatsViewModel.addTodayFocusTime(deltaMillis)` and wired it to the floating `+` button so added minutes go directly into the active topic (or Overall when on Overall) and update live via Room.
+- **4 Time-Bracket Pills:** Added compact **`Morn` · `Aftn` · `Eve` · `Night`** (`Q2`, `Q3`, `Q4`, `Q1`) selector pills in `EditStatBottomSheet` (shown only on the floating `+` add-on sheet, no conflict with pencil edit sheets).
+- **Dynamic Topic Colors:** Wrapped the add-on `EditStatBottomSheet` in `SeededTheme(seedColor = currentTopic.color)`.
+- **In-App Changelog:** Added `v3.0.5` notes at the top of `UpdatesScreen.kt`.
+
 ## v3.0.4 (2027-01-02)
 - **Bottom Navigation Bar Fix:** Removed the wrapping `Box(weight(1f))` that pushed the **Settings** tab out of view behind the `+` button; the 3-tab floating toolbar and circular tertiary `+` button now sit centered side-by-side cleanly.
 - **Quick Add (`+`) Fix:** Wired `if (showQuickAddSheet)` in `AppScreen.kt` so tapping `+` now opens the empty-by-default `EditStatBottomSheet` with synced presets.

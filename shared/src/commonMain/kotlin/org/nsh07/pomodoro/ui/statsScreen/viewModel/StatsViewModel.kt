@@ -574,6 +574,15 @@ class StatsViewModel(
         return q
     }
 
+    fun addTodayFocusTime(deltaMillis: Long) {
+        if (deltaMillis <= 0L) return
+        viewModelScope.launch(Dispatchers.IO) {
+            val validTopicId = _selectedTopic.value?.id?.takeIf { it > 0L }
+                ?: Topic.DEFAULT_TOPIC_ID
+            statRepository.addFocusTime(topicId = validTopicId, focusTime = deltaMillis)
+        }
+    }
+
     fun updateTodayFocusTime(totalMillis: Long) {
         viewModelScope.launch(Dispatchers.IO) {
             val current = todayStat.value

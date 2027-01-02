@@ -64,7 +64,9 @@ fun EditStatBottomSheet(
     onDismiss: () -> Unit,
     onSave: (Long) -> Unit,
     subtitle: String? = null,
-    quickAddPresets: List<Int> = listOf(15, 25, 60)
+    quickAddPresets: List<Int> = listOf(15, 25, 60),
+    showQuarterSelector: Boolean = false,
+    onQuarterSelected: (Int) -> Unit = {}
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val initialTotalMinutes = (initialMillis / 60_000L).coerceAtLeast(0L)
@@ -72,6 +74,16 @@ fun EditStatBottomSheet(
     val initialMinutes = initialTotalMinutes % 60L
     var hoursText by remember(initialMillis) { mutableStateOf(if (initialHours == 0L) "" else initialHours.toString()) }
     var minutesText by remember(initialMillis) { mutableStateOf(if (initialMinutes == 0L) "" else initialMinutes.toString()) }
+    var selectedQuarter by remember {
+        mutableStateOf(
+            when (java.time.LocalTime.now().hour) {
+                in 0..5 -> 1   // Night (Q1)
+                in 6..11 -> 2  // Morn  (Q2)
+                in 12..17 -> 3 // Aftn  (Q3)
+                else -> 4      // Eve   (Q4)
+            }
+        )
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -160,6 +172,49 @@ fun EditStatBottomSheet(
                         modifier = Modifier.weight(1f)
                     ) {
                         Text(label)
+                    }
+                }
+            }
+
+            if (showQuarterSelector) {
+                Spacer(Modifier.height(12.dp))
+                val brackets = remember {
+                    listOf(
+                        2 to "Morn",
+                        3 to "Aftn",
+                        4 to "Eve",
+                        1 to "Night"
+                    )
+                }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    brackets.forEach { (quarter, label) ->
+                        val selected = selectedQuarter == quarter
+                        if (selected) {
+                            Button(
+                                onClick = {
+                                    selectedQuarter = quarter
+                                    onQuarterSelected(quarter)
+                                },
+                                shapes = ButtonDefaults.shapes(),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text(label, maxLines = 1)
+                            }
+                        } else {
+                            FilledTonalButton(
+                                onClick = {
+                                    selectedQuarter = quarter
+                                    onQuarterSelected(quarter)
+                                },
+                                shapes = ButtonDefaults.shapes(),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text(label, maxLines = 1)
+                            }
+                        }
                     }
                 }
             }

@@ -415,18 +415,26 @@ fun AppScreen(
         }
 
         if (showQuickAddSheet) {
-            EditStatBottomSheet(
-                title = "Add focus time",
-                subtitle = "Adds to today's existing total",
-                initialMillis = 0L,
-                quickAddPresets = listOf(
-                    settingsState.quickAddPreset1,
-                    settingsState.quickAddPreset2,
-                    settingsState.quickAddPreset3
-                ),
-                onDismiss = { showQuickAddSheet = false },
-                onSave = { _ -> showQuickAddSheet = false }
-            )
+            val statsViewModel: org.nsh07.pomodoro.ui.statsScreen.viewModel.StatsViewModel =
+                org.koin.compose.viewmodel.koinViewModel()
+            SeededTheme(seedColor = currentTopic.color) {
+                EditStatBottomSheet(
+                    title = "Add focus time",
+                    subtitle = "Adds to today's existing total",
+                    initialMillis = 0L,
+                    quickAddPresets = listOf(
+                        settingsState.quickAddPreset1,
+                        settingsState.quickAddPreset2,
+                        settingsState.quickAddPreset3
+                    ),
+                    showQuarterSelector = true,
+                    onDismiss = { showQuickAddSheet = false },
+                    onSave = { addedMillis ->
+                        statsViewModel.addTodayFocusTime(addedMillis)
+                        showQuickAddSheet = false
+                    }
+                )
+            }
         }
 
         AnimatedVisibility(

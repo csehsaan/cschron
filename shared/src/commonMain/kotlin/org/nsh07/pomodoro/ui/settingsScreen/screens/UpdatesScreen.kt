@@ -157,8 +157,19 @@ fun UpdatesScreen(
     val releaseNotes = remember {
         listOf(
             ReleaseNote(
-                version = "v3.0.4",
+                version = "v3.0.5",
                 date = "Latest",
+                notes = listOf(
+                    "Synced floating (+) add-on button with the active topic stats page (and Overall when on Overall)",
+                    "Added 4 compact time-bracket pills (Morn, Aftn, Eve, Night) inside the add-on focus sheet, auto-selecting the current quarter",
+                    "Added dynamic active-topic color adaptation (SeededTheme) to the add-on focus sheet",
+                    "Live reactive updates via Room when adding focus time from the floating (+) button",
+                    "Removed duplicate quarter selector block in EditStatBottomSheet"
+                )
+            ),
+            ReleaseNote(
+                version = "v3.0.4",
+                date = "Previous",
                 notes = listOf(
                     "Fixed broken bottom navigation bar where the Settings tab was pushed out of view behind the (+) button",
                     "Centered the 3-tab floating toolbar and independent tertiary (+) button side-by-side cleanly",
