@@ -41,14 +41,12 @@ import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.nsh07.pomodoro.data.StateRepository
 import org.nsh07.pomodoro.di.ActivityCallbacks
-import org.nsh07.pomodoro.service.AutoBackupWorker
 import org.nsh07.pomodoro.service.TimerManager
 import org.nsh07.pomodoro.service.TimerService
 import org.nsh07.pomodoro.service.UpdateNotificationHelper
 import org.nsh07.pomodoro.ui.AppScreen
 import org.nsh07.pomodoro.ui.settingsScreen.viewModel.SettingsViewModel
 import org.nsh07.pomodoro.ui.theme.TomatoTheme
-import org.nsh07.pomodoro.utils.PlatformBackupHooks
 import org.nsh07.pomodoro.utils.UpdateChecker
 
 class MainActivity : ComponentActivity() {
@@ -82,29 +80,6 @@ class MainActivity : ComponentActivity() {
             } catch (_: Exception) {
                 false
             }
-        }
-
-        PlatformBackupHooks.isIgnoringBatteryOptimizations = {
-            val pm = getSystemService(POWER_SERVICE) as PowerManager
-            pm.isIgnoringBatteryOptimizations(packageName)
-        }
-        PlatformBackupHooks.requestIgnoreBatteryOptimizations = {
-            try {
-                val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                    data = Uri.parse("package:$packageName")
-                }
-                startActivity(intent)
-            } catch (_: Exception) {
-                try {
-                    startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-                } catch (_: Exception) { }
-            }
-        }
-        PlatformBackupHooks.scheduleAutoBackup = { frequency ->
-            AutoBackupWorker.schedule(this, frequency)
-        }
-        PlatformBackupHooks.cancelAutoBackup = {
-            AutoBackupWorker.cancel(this)
         }
 
         activityCallbacks.activityTurnScreenOn = {

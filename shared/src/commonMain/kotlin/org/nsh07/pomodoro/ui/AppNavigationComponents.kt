@@ -23,8 +23,10 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -39,11 +41,13 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.FloatingToolbarDefaults.ScreenOffset
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.motionScheme
 import androidx.compose.material3.PlainTooltip
@@ -174,6 +178,7 @@ internal fun AppFloatingNavigationBar(
     mainScreens: List<NavItem>,
     selectedRoute: Screen?,
     onSelectItem: (NavItem) -> Unit,
+    onQuickAddClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val layoutDirection = LocalLayoutDirection.current
@@ -193,28 +198,27 @@ internal fun AppFloatingNavigationBar(
         val onPrimaryContainer =
             lerp(colorScheme.onPrimaryContainer, colorScheme.onTertiaryContainer, focusFraction)
 
-        Box(
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
             modifier = modifier
                 .fillMaxWidth()
                 .padding(
                     start = cutoutInsets.calculateStartPadding(layoutDirection),
-                    end = cutoutInsets.calculateEndPadding(layoutDirection)
-                ),
-            contentAlignment = Alignment.Center
+                    end = cutoutInsets.calculateEndPadding(layoutDirection),
+                    top = ScreenOffset,
+                    bottom = systemBarsInsets.calculateBottomPadding() + ScreenOffset
+                )
+                .zIndex(1f)
         ) {
-            HorizontalFloatingToolbar(
-                expanded = true,
-                colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(
-                    toolbarContainerColor = primaryContainer,
-                    toolbarContentColor = onPrimaryContainer
-                ),
-                modifier = Modifier
-                    .padding(
-                        top = ScreenOffset,
-                        bottom = systemBarsInsets.calculateBottomPadding() + ScreenOffset
+            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                HorizontalFloatingToolbar(
+                    expanded = true,
+                    colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(
+                        toolbarContainerColor = primaryContainer,
+                        toolbarContentColor = onPrimaryContainer
                     )
-                    .zIndex(1f)
-            ) {
+                ) {
                 mainScreens.fastForEach { item ->
                     val selected = selectedRoute == item.route
                     TooltipBox(
@@ -239,7 +243,7 @@ internal fun AppFloatingNavigationBar(
                                 CircleShape,
                                 CircleShape
                             ),
-                            modifier = Modifier.height(56.dp)
+                            modifier = Modifier.height(46.dp)
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
@@ -253,8 +257,8 @@ internal fun AppFloatingNavigationBar(
                                 ) {
                                     Text(
                                         text = stringResource(item.label),
-                                        fontSize = 16.sp,
-                                        lineHeight = 24.sp,
+                                        fontSize = 14.sp,
+                                        lineHeight = 20.sp,
                                         maxLines = 1,
                                         softWrap = false,
                                         overflow = TextOverflow.Clip,
@@ -265,6 +269,21 @@ internal fun AppFloatingNavigationBar(
                         }
                     }
                 }
+            }
+            FilledIconButton(
+                onClick = onQuickAddClick,
+                shape = CircleShape,
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = colorScheme.tertiary,
+                    contentColor = colorScheme.onTertiary
+                ),
+                modifier = Modifier.size(46.dp)
+            ) {
+                Text(
+                    text = "+",
+                    fontSize = 24.sp,
+                    lineHeight = 24.sp
+                )
             }
         }
     }

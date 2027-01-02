@@ -240,6 +240,7 @@ fun AppScreen(
     }
 
     var showPaywall by remember { mutableStateOf(false) }
+    var showQuickAddSheet by remember { mutableStateOf(false) }
     val setShowPaywall = remember { { show: Boolean -> showPaywall = show } }
 
     CompositionLocalProvider(
@@ -279,7 +280,8 @@ fun AppScreen(
                                 timerMode = uiState.timerMode,
                                 mainScreens = mainScreens,
                                 selectedRoute = currentRoute,
-                                onSelectItem = onSelectNavItem
+                                onSelectItem = onSelectNavItem,
+                                onQuickAddClick = { showQuickAddSheet = true }
                             )
                         }
                     },

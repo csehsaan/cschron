@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.0.3 (2027-01-02)
+- **In-App Changelog:** Added release notes for `v2.1.2`, `v3.0.0`, `v3.0.1`, `v3.0.2`, and `v3.0.3` in the Updates screen.
+- **Bottom Navigation Bar:** Reduced floating toolbar height from `56.dp` to `46.dp` and selected label size from `16.sp` to `14.sp`.
+- **Quick Add (`+`) Button:** Added an independent tertiary-colored circular `+` button beside the Settings tab to open an empty-by-default add-on focus sheet.
+- **About Page:** Enlarged and animated the developer cookie profile picture (`84.dp` rotating `Cookie12Sided`), renamed `BuyMeACoffee` to **Support the development** globally, and added the rounded dynamic-color attribution line at the bottom with **`nsh07`** linked to `github.com/nsh07/tomato`.
+- **Lighter Backup & Restore:** Removed the auto `.csh` backup section and deleted `AutoBackupHelper.kt`, `AutoBackupWorker.kt`, and `PlatformBackupHooks.kt`, keeping only the clean `.db` Backup & Restore system.
+
 ## v3.0.2 (2027-01-01)
 - **Backup & Restore:** Fixed manual backup export extension from `.csh` to `.db` so standard `.db` import accepts exported files cleanly.
 - **Auto-Backup (`.csh`):** Implemented `AutoBackupHelper` following the Storage Access Framework blueprint (`ACTION_CREATE_DOCUMENT`, persistable read/write URI permissions, `"wt"` overwrite mode with no duplicates, SQLite header validation on restore).

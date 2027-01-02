@@ -17,6 +17,12 @@
 
 package org.nsh07.pomodoro.ui.settingsScreen.screens
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -58,9 +64,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
@@ -129,6 +142,17 @@ fun AboutScreen(
     }
 
     var showLicense by rememberSaveable { mutableStateOf(false) }
+
+    val devCookieTransition = rememberInfiniteTransition(label = "devCookie")
+    val devCookieRotation by devCookieTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 16000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "devCookieAngle"
+    )
 
     val barColors = if (widthExpanded) detailPaneTopBarColors
     else topBarColors
@@ -241,7 +265,8 @@ fun AboutScreen(
                                     contentDescription = "EHSAAN ULLAH",
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier
-                                        .size(64.dp)
+                                        .size(84.dp)
+                                        .graphicsLayer { rotationZ = devCookieRotation }
                                         .clip(MaterialShapes.Cookie12Sided.toShape())
                                 )
                                 Spacer(Modifier.width(16.dp))
@@ -368,6 +393,40 @@ fun AboutScreen(
                                 colors = listItemColors
                             )
                         }
+                    }
+                }
+
+                item { Spacer(Modifier.height(16.dp)) }
+
+                item {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp)
+                    ) {
+                        Text(
+                            text = buildAnnotatedString {
+                                append("made by ")
+                                withLink(
+                                    LinkAnnotation.Url(
+                                        url = "https://github.com/nsh07/tomato",
+                                        styles = TextLinkStyles(
+                                            style = SpanStyle(
+                                                color = colorScheme.primary,
+                                                textDecoration = TextDecoration.Underline
+                                            )
+                                        )
+                                    )
+                                ) {
+                                    append("nsh07")
+                                }
+                                append(", modified and improved by EHSAAN ULLAH")
+                            },
+                            style = typography.labelSmall,
+                            fontFamily = LocalAppFonts.current.topBarTitle,
+                            color = colorScheme.primary
+                        )
                     }
                 }
 

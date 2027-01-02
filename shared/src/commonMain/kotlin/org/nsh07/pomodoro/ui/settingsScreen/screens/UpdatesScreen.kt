@@ -157,6 +157,48 @@ fun UpdatesScreen(
     val releaseNotes = remember {
         listOf(
             ReleaseNote(
+                version = "v3.0.2",
+                date = "Latest",
+                notes = listOf(
+                    "Fixed manual backup export format from .csh to .db so standard .db import accepts it cleanly",
+                    "Implemented serverless .csh auto-backup helper using Storage Access Framework (ACTION_CREATE_DOCUMENT, persistable URI, wt overwrite mode, SQLite header validation)",
+                    "Remembered backup folder support so manual and auto-backups reuse the chosen folder without prompting every time",
+                    "Simplified Reset all data dialog to a clean AlertDialog (normal text color) that transforms into Restart app after clearing",
+                    "Wired streak cookie animation, stats card order, and hidden stats cards from StatsScreen into StatsMainScreen"
+                )
+            ),
+            ReleaseNote(
+                version = "v3.0.1",
+                date = "Previous",
+                notes = listOf(
+                    "Removed cropping from Weekly, Monthly & Yearly totals (always fully visible) and removed the Full total numbers toggle from Tweaks",
+                    "Darkened total numbers contrast to match the Show chart and Back buttons",
+                    "Added Streak cookie animation toggle and Stats page cards reorder & hide/unhide section in Tweaks",
+                    "Hardened manual backup/restore (safe filenames, SQLite validation) and .csh auto-backup (excludes WorkManager DB)",
+                    "About page: removed Instagram link from CSchron+ header, updated GitHub links to csehsaan/cschron, and fixed version text"
+                )
+            ),
+            ReleaseNote(
+                version = "v3.0.0",
+                date = "Previous",
+                notes = listOf(
+                    "Fixed v2.1.2 crash caused by incompatible tint/color attributes in the Tweaks wrench icon (build.xml) under Compose Resources",
+                    "Defaulted Full total numbers to enabled so Weekly, Monthly & Yearly totals display without cropping",
+                    "Kept the Lifetime card on the Stats main page normal and always fully visible",
+                    "Bumped versionName to 3.0.0 (versionCode 50) so About, Updates, and the auto-updater show the correct version"
+                )
+            ),
+            ReleaseNote(
+                version = "v2.1.2",
+                date = "Previous",
+                notes = listOf(
+                    "Quick Focus widget: removed divider lines and added +15, +25, and +30 pill buttons per topic",
+                    "Topic Tracker widget: removed background cards from each topic category",
+                    "Added oversized aggregate total duration typography for Weekly, Monthly & Yearly totals",
+                    "Added Full total numbers toggle and updated Tweaks icon"
+                )
+            ),
+            ReleaseNote(
                 version = "v2.1.1",
                 date = "Ehsaan's birthday special",
                 notes = listOf(
