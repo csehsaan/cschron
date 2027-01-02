@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.0.4 (2027-01-02)
+- **Bottom Navigation Bar Fix:** Removed the wrapping `Box(weight(1f))` that pushed the **Settings** tab out of view behind the `+` button; the 3-tab floating toolbar and circular tertiary `+` button now sit centered side-by-side cleanly.
+- **Quick Add (`+`) Fix:** Wired `if (showQuickAddSheet)` in `AppScreen.kt` so tapping `+` now opens the empty-by-default `EditStatBottomSheet` with synced presets.
+- **Developer Avatar:** Kept `ehsaan_pfp` steady/upright in a `72.dp` circle while only the `84.dp` wavy `Cookie12Sided` frame rotates behind it.
+- **In-App Changelog:** Added `v3.0.3` and `v3.0.4` notes at the top of the Updates screen.
+
 ## v3.0.3 (2027-01-02)
 - **In-App Changelog:** Added release notes for `v2.1.2`, `v3.0.0`, `v3.0.1`, `v3.0.2`, and `v3.0.3` in the Updates screen.
 - **Bottom Navigation Bar:** Reduced floating toolbar height from `56.dp` to `46.dp` and selected label size from `16.sp` to `14.sp`.

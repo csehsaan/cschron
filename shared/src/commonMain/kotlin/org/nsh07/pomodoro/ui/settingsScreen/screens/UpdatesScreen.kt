@@ -157,8 +157,32 @@ fun UpdatesScreen(
     val releaseNotes = remember {
         listOf(
             ReleaseNote(
-                version = "v3.0.2",
+                version = "v3.0.4",
                 date = "Latest",
+                notes = listOf(
+                    "Fixed broken bottom navigation bar where the Settings tab was pushed out of view behind the (+) button",
+                    "Centered the 3-tab floating toolbar and independent tertiary (+) button side-by-side cleanly",
+                    "Fixed (+) quick-add button to open the empty-by-default EditStatBottomSheet with synced presets",
+                    "Kept the developer profile photo steady while only the wavy Cookie12Sided frame rotates behind it",
+                    "Updated in-app changelog with v3.0.3 and v3.0.4 notes"
+                )
+            ),
+            ReleaseNote(
+                version = "v3.0.3",
+                date = "Previous",
+                notes = listOf(
+                    "Updated in-app changelog with release notes from v2.1.1 onward",
+                    "Reduced floating bottom navigation bar height (46dp) and selected label size (14sp)",
+                    "Added independent tertiary circular (+) button beside the Settings tab",
+                    "Enlarged and animated the developer cookie profile picture (84dp rotating Cookie12Sided)",
+                    "Renamed BuyMeACoffee to Support the development across all pages",
+                    "Added rounded dynamic-color attribution line on About with nsh07 linked to github.com/nsh07/tomato",
+                    "Removed auto .csh backup UI and deleted AutoBackupHelper, AutoBackupWorker, and PlatformBackupHooks"
+                )
+            ),
+            ReleaseNote(
+                version = "v3.0.2",
+                date = "Previous",
                 notes = listOf(
                     "Fixed manual backup export format from .csh to .db so standard .db import accepts it cleanly",
                     "Implemented serverless .csh auto-backup helper using Storage Access Framework (ACTION_CREATE_DOCUMENT, persistable URI, wt overwrite mode, SQLite header validation)",

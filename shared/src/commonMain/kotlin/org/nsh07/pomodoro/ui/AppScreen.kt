@@ -62,6 +62,7 @@ import org.nsh07.pomodoro.ui.settingsScreen.SettingsScreenRoot
 import org.nsh07.pomodoro.ui.settingsScreen.components.CreateTopicBottomSheet
 import org.nsh07.pomodoro.ui.settingsScreen.viewModel.SettingsViewModel
 import org.nsh07.pomodoro.ui.statsScreen.StatsScreenRoot
+import org.nsh07.pomodoro.ui.statsScreen.components.EditStatBottomSheet
 import org.nsh07.pomodoro.ui.statsScreen.viewModel.StatsViewModel
 import org.nsh07.pomodoro.ui.timerScreen.AlarmDialog
 import org.nsh07.pomodoro.ui.timerScreen.TimerScreen
@@ -411,6 +412,21 @@ fun AppScreen(
             AlarmDialog {
                 timerViewModel.onAction(TimerAction.StopAlarm)
             }
+        }
+
+        if (showQuickAddSheet) {
+            EditStatBottomSheet(
+                title = "Add focus time",
+                subtitle = "Adds to today's existing total",
+                initialMillis = 0L,
+                quickAddPresets = listOf(
+                    settingsState.quickAddPreset1,
+                    settingsState.quickAddPreset2,
+                    settingsState.quickAddPreset3
+                ),
+                onDismiss = { showQuickAddSheet = false },
+                onSave = { _ -> showQuickAddSheet = false }
+            )
         }
 
         AnimatedVisibility(

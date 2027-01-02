@@ -199,7 +199,7 @@ internal fun AppFloatingNavigationBar(
             lerp(colorScheme.onPrimaryContainer, colorScheme.onTertiaryContainer, focusFraction)
 
         Row(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
             modifier = modifier
                 .fillMaxWidth()
@@ -211,14 +211,13 @@ internal fun AppFloatingNavigationBar(
                 )
                 .zIndex(1f)
         ) {
-            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                HorizontalFloatingToolbar(
-                    expanded = true,
-                    colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(
-                        toolbarContainerColor = primaryContainer,
-                        toolbarContentColor = onPrimaryContainer
-                    )
-                ) {
+            HorizontalFloatingToolbar(
+                expanded = true,
+                colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(
+                    toolbarContainerColor = primaryContainer,
+                    toolbarContentColor = onPrimaryContainer
+                )
+            ) {
                 mainScreens.fastForEach { item ->
                     val selected = selectedRoute == item.route
                     TooltipBox(
@@ -287,7 +286,6 @@ internal fun AppFloatingNavigationBar(
             }
         }
     }
-}
 }
 
 @Preview(

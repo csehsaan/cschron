@@ -40,6 +40,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
@@ -261,15 +262,28 @@ fun AboutScreen(
                     Box(Modifier.background(listItemColors.containerColor, bottomListItemShape)) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Image(
-                                    painter = painterResource(Res.drawable.ehsaan_pfp),
-                                    contentDescription = "EHSAAN ULLAH",
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .size(84.dp)
-                                        .graphicsLayer { rotationZ = devCookieRotation }
-                                        .clip(MaterialShapes.Cookie12Sided.toShape())
-                                )
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier.size(84.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(84.dp)
+                                            .graphicsLayer { rotationZ = devCookieRotation }
+                                            .background(
+                                                colorScheme.primaryContainer,
+                                                MaterialShapes.Cookie12Sided.toShape()
+                                            )
+                                    )
+                                    Image(
+                                        painter = painterResource(Res.drawable.ehsaan_pfp),
+                                        contentDescription = "EHSAAN ULLAH",
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier
+                                            .size(72.dp)
+                                            .clip(CircleShape)
+                                    )
+                                }
                                 Spacer(Modifier.width(16.dp))
                                 Column {
                                     Text(
